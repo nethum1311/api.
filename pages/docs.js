@@ -4,69 +4,47 @@ import { Menu, Play, X, Loader2, Key, Copy, CheckCircle2 } from 'lucide-react';
 import axios from 'axios';
 import { useRouter } from 'next/router';
 
-// ඔයාගේ API එකේ හැම endpoint එකකටම අවශ්‍ය Parameters සහ Default Values මෙතන
+// ඔයාගේ හැම API endpoint එකක්ම සහ ඒවායේ default අගයන් මෙතන
 const apiEndpoints = [
-  { 
-    site: 'sinhalasub', type: 'search', name: 'SinhalaSub — Search', path: '/sinhalasub/search', 
-    params: [
-      { name: 'q', defaultValue: 'spider' }, 
-      { name: 'query', defaultValue: 'spider' }
-    ] 
-  },
-  { 
-    site: 'sinhalasub', type: 'movie', name: 'SinhalaSub — Movie Info', path: '/sinhalasub/movie', 
-    params: [
-      { name: 'url', defaultValue: 'https://sinhalasub.lk/movies/spider-man-2002-sinhala-subtitles/' }
-    ] 
-  },
-  { 
-    site: 'sinhalasub', type: 'tvshow', name: 'SinhalaSub — TV Show Info', path: '/sinhalasub/tvshow', 
-    params: [
-      { name: 'url', defaultValue: 'https://sinhalasub.lk/tvshows/game-of-thrones-2011-sinhala-subtitles/' }
-    ] 
-  },
-  { 
-    site: 'sinhalasub', type: 'episode', name: 'SinhalaSub — Episode Info', path: '/sinhalasub/episode', 
-    params: [
-      { name: 'url', defaultValue: 'https://sinhalasub.lk/episodes/game-of-thrones-s08e01/' }
-    ] 
-  },
-  { 
-    site: 'sinhalasub', type: 'dl', name: 'SinhalaSub — Download Links', path: '/sinhalasub/dl', 
-    params: [
-      { name: 'url', defaultValue: 'https://sinhalasub.lk/links/dblodnfudz/' }
-    ] 
-  },
-  { 
-    site: 'sinhalacartoons', type: 'search', name: 'SinhalaCartoons — Search', path: '/sinhalacartoons/search', 
-    params: [
-      { name: 'query', defaultValue: 'ben' }, 
-      { name: 'q', defaultValue: 'ben' },
-      { name: 'page', defaultValue: '1' }
-    ] 
-  },
-  { 
-    site: 'sinhalacartoons', type: 'info', name: 'SinhalaCartoons — Info', path: '/sinhalacartoons/info', 
-    params: [
-      { name: 'url', defaultValue: 'https://sinhalacartoons.com/the-bad-guys-2-sinhala-dubbed/' }
-    ] 
-  },
-  { 
-    site: 'sinhalacartoons', type: 'tvshow', name: 'SinhalaCartoons — TV Show', path: '/sinhalacartoons/tvshow', 
-    params: [
-      { name: 'url', defaultValue: 'https://sinhalacartoons.com/ben-10-omniverse-season-8/' }, 
-      { name: 'ep', defaultValue: '1' },
-      { name: 'episode', defaultValue: '1' }
-    ] 
-  },
-  { 
-    site: 'sinhalacartoons', type: 'dl', name: 'SinhalaCartoons — Download', path: '/sinhalacartoons/dl', 
-    params: [
-      { name: 'url', defaultValue: 'https://sinhalacartoons.com/the-bad-guys-2-sinhala-dubbed/' },
-      { name: 'ep', defaultValue: '1' },
-      { name: 'episode', defaultValue: '1' }
-    ] 
-  },
+  // SinhalaSub
+  { site: 'sinhalasub', type: 'search', name: 'SinhalaSub — Search', path: '/sinhalasub/search', 
+    params: [{ name: 'q', defaultValue: 'spider' }, { name: 'query', defaultValue: 'spider' }] },
+  { site: 'sinhalasub', type: 'movie', name: 'SinhalaSub — Movie Info', path: '/sinhalasub/movie', 
+    params: [{ name: 'url', defaultValue: 'https://sinhalasub.lk/movies/spider-man-2002-sinhala-subtitles/' }] },
+  { site: 'sinhalasub', type: 'tvshow', name: 'SinhalaSub — TV Show Info', path: '/sinhalasub/tvshow', 
+    params: [{ name: 'url', defaultValue: 'https://sinhalasub.lk/tvshows/game-of-thrones-2011-sinhala-subtitles/' }] },
+  { site: 'sinhalasub', type: 'episode', name: 'SinhalaSub — Episode Info', path: '/sinhalasub/episode', 
+    params: [{ name: 'url', defaultValue: 'https://sinhalasub.lk/episodes/game-of-thrones-s08e01/' }] },
+  { site: 'sinhalasub', type: 'dl', name: 'SinhalaSub — Download Links', path: '/sinhalasub/dl', 
+    params: [{ name: 'url', defaultValue: 'https://sinhalasub.lk/links/dblodnfudz/' }] },
+
+  // SinhalaCartoons
+  { site: 'sinhalacartoons', type: 'search', name: 'SinhalaCartoons — Search', path: '/sinhalacartoons/search', 
+    params: [{ name: 'query', defaultValue: 'ben' }, { name: 'q', defaultValue: 'ben' }, { name: 'page', defaultValue: '1' }] },
+  { site: 'sinhalacartoons', type: 'info', name: 'SinhalaCartoons — Info', path: '/sinhalacartoons/info', 
+    params: [{ name: 'url', defaultValue: 'https://sinhalacartoons.com/the-bad-guys-2-sinhala-dubbed/' }] },
+  { site: 'sinhalacartoons', type: 'tvshow', name: 'SinhalaCartoons — TV Show', path: '/sinhalacartoons/tvshow', 
+    params: [{ name: 'url', defaultValue: 'https://sinhalacartoons.com/ben-10-omniverse-season-8/' }, { name: 'ep', defaultValue: '1' }, { name: 'episode', defaultValue: '1' }] },
+  { site: 'sinhalacartoons', type: 'dl', name: 'SinhalaCartoons — Download', path: '/sinhalacartoons/dl', 
+    params: [{ name: 'url', defaultValue: 'https://sinhalacartoons.com/the-bad-guys-2-sinhala-dubbed/' }, { name: 'ep', defaultValue: '1' }, { name: 'episode', defaultValue: '1' }] },
+
+  // Facebook (Meta)
+  { site: 'api/facebook', type: 'dl', name: 'Facebook — Download (V1)', path: '/api/facebook/dl', 
+    params: [{ name: 'url', defaultValue: 'https://www.facebook.com/share/v/14ySVDL7DRH/' }] },
+  { site: 'api/facebook', type: 'dl', name: 'Facebook — Download (V2)', path: '/api/facebook/dl/v2', 
+    params: [{ name: 'url', defaultValue: 'https://www.facebook.com/share/v/14ySVDL7DRH/' }] },
+
+  // TikTok
+  { site: 'api/tiktok', type: 'dl', name: 'TikTok — Download', path: '/api/tiktok/dl', 
+    params: [{ name: 'url', defaultValue: 'https://www.tiktok.com/@tiktok/video/7106594312292453675' }] },
+  { site: 'api/tiktok', type: 'search', name: 'TikTok — Search', path: '/api/tiktok/search', 
+    params: [{ name: 'query', defaultValue: 'car' }, { name: 'q', defaultValue: 'car' }, { name: 'count', defaultValue: '5' }, { name: 'cursor', defaultValue: '0' }, { name: 'limit', defaultValue: '10' }] },
+
+  // YouTube
+  { site: 'api/yt', type: 'search', name: 'YouTube — Search', path: '/api/yt/search', 
+    params: [{ name: 'q', defaultValue: 'sinhala song' }, { name: 'query', defaultValue: 'sinhala song' }, { name: 'limit', defaultValue: '10' }] },
+  { site: 'api', type: 'ytmp3', name: 'YouTube — MP3', path: '/api/ytmp3', 
+    params: [{ name: 'url', defaultValue: 'https://youtu.be/q3QcfUL3O2c' }] },
 ];
 
 export default function Docs() {
@@ -89,12 +67,9 @@ export default function Docs() {
     router.push('/login');
   };
 
-  // Try Live එබුවම Default values ටික auto-fill වීම
   const handleTryLive = (api) => {
     setSelectedApi(api);
     setResponse(null);
-    
-    // Default values ටික state එකට දැමීම
     const initialValues = {};
     api.params.forEach(param => {
       initialValues[param.name] = param.defaultValue;
@@ -182,7 +157,7 @@ export default function Docs() {
                     </label>
                     <input 
                       type="text" 
-                      value={inputValues[param.name] || ''} // Value එක state එකෙන් ගන්නවා
+                      value={inputValues[param.name] || ''} 
                       className="w-full bg-[#050505] border border-gray-700 rounded-lg p-3 text-sm text-white focus:border-blue-500 outline-none transition-colors"
                       onChange={(e) => setInputValues({...inputValues, [param.name]: e.target.value})}
                     />
