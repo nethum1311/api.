@@ -1,3 +1,26 @@
+// Docs Component එක ඇතුළේ (useState එක්ක)
+const [searchTerm, setSearchTerm] = useState('');
+
+// යටින් තියෙන Grid එක Filter කරන්න
+const filteredEndpoints = apiEndpoints.filter(api => 
+  api.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
+  api.path.toLowerCase().includes(searchTerm.toLowerCase())
+);
+
+// JSX එකේ UI එක (Grid එකට උඩින්)
+<div className="mb-8 relative max-w-xl">
+  <Search className="absolute left-4 top-3.5 text-gray-500" size={20} />
+  <input 
+    type="text"
+    placeholder="Search by category, route, title..."
+    value={searchTerm}
+    onChange={(e) => setSearchTerm(e.target.value)}
+    className="w-full bg-[#0f0f13] border border-gray-700 rounded-xl py-3 pl-12 pr-4 text-white focus:border-blue-500 outline-none transition-colors"
+  />
+</div>
+
+// Grid එක ඇතුළේ map කරද්දී filteredEndpoints පාවිච්චි කරන්න
+{filteredEndpoints.map((api, i) => ( ... ))}
 import { useState, useEffect } from 'react';
 import Sidebar from '../components/Sidebar';
 import { Menu, Play, X, Loader2, Key, Copy, CheckCircle2 } from 'lucide-react';
