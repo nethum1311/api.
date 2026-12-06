@@ -1,82 +1,187 @@
 import { useState } from 'react';
-import { Search, ChevronRight, Play } from 'lucide-react';
+import { Play, Search, Copy, X, Loader2 } from 'lucide-react';
 import axios from 'axios';
 
+// අපේ හැම API එකකම විස්තර මෙතන
+const endpointsList = [
+  { 
+    id: 'search', 
+    name: 'SinhalaSub — Search', 
+    path: '/sinhalasub/search', 
+    desc: 'Search endpoint · Params: q, query', 
+    params: [{ name: 'q', placeholder: 'spider' }] 
+  },
+  { 
+    id: 'movie', 
+    name: 'SinhalaSub — Movie Info', 
+    path: '/sinhalasub/movie', 
+    desc: 'Movie endpoint · Params: url', 
+    params: [{ name: 'url', placeholder: 'https://sinhalasub.lk/movies/...' }] 
+  },
+  { 
+    id: 'tvshow', 
+    name: 'SinhalaSub — TV Show Info', 
+    path: '/sinhalasub/tvshow', 
+    desc: 'TV Show endpoint · Params: url', 
+    params: [{ name: 'url', placeholder: 'https://sinhalasub.lk/tvshows/...' }] 
+  },
+  { 
+    id: 'episode', 
+    name: 'SinhalaSub — Episode Info', 
+    path: '/sinhalasub/episode', 
+    desc: 'Episode endpoint · Params: url', 
+    params: [{ name: 'url', placeholder: 'https://sinhalasub.lk/episodes/...' }] 
+  },
+  { 
+    id: 'dl', 
+    name: 'SinhalaSub — Download Links', 
+    path: '/sinhalasub/dl', 
+    desc: 'Download endpoint · Params: url', 
+    params: [{ name: 'url', placeholder: 'https://sinhalasub.lk/links/...' }] 
+  },
+];
+
 export default function Docs() {
-  const [query, setQuery] = useState('spider');
-  const [result, setResult] = useState(null);
+  const [selectedApi, setSelectedApi] = useState(null); // ක්ලික් කරපු API එක
+  const [inputValues, setInputValues] = useState({}); // User type කරන දේවල්
+  const [response, setResponse] = useState(null); // එන Response එක
   const [loading, setLoading] = useState(false);
 
-  // මේ function එකෙන් අපේම API එකට request එකක් යවලා බලනවා
-  const testApi = async () => {
+  // Try Live බටන් එක එබුවම
+  const handleTryLive = (api) => {
+    setSelectedApi(api);
+    setResponse(null);
+    setInputValues({});
+  };
+
+  // Send Live Request එක එබුවම
+  const sendRequest = async () => {
     setLoading(true);
+    setResponse(null);
     try {
-      // අපේ site එකේ proxy API එකට call කරනවා
-      const res = await axios.get(`/api/sinhalasub?type=search&q=${query}`);
-      setResult(res.data);
+      // අපේ site එකේ API එකට කෝල් කරනවා
+      const queryParams = new URLSearchParams(inputValues).toString();
+      const res = await axios.get(`/api${selectedApi.path}?${queryParams}`);
+      setResponse(res.data);
     } catch (error) {
-      setResult({ error: "Failed to fetch" });
+      setResponse({ error: "Request failed. Check your params." });
     }
     setLoading(false);
   };
 
   return (
-    <div className="min-h-screen bg-[#0a0a0a] text-white p-6">
-      <div className="max-w-4xl mx-auto">
-        <h1 className="text-3xl font-bold mb-6">API Directory</h1>
-        
-        {/* Search Bar */}
-        <div className="bg-[#141414] p-4 rounded-xl border border-gray-800 mb-6">
-          <div className="flex gap-4 mb-4">
-            <div className="flex-1 relative">
-              <Search className="absolute left-3 top-3 text-gray-500" size={20} />
-              <input 
-                type="text" 
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                className="w-full bg-[#0a0a0a] border border-gray-700 rounded-lg py-3 pl-10 pr-4 outline-none focus:border-blue-500"
-                placeholder="Search movies..."
-              />
+    <div className="min-h-screen bg-[#0a0a0a] text-gray-200 p-4 md:p-8 font-sans">
+      <div className="max-w-5xl mx-auto">
+        <h1 className="text-3xl font-bold text-white mb-2">API Directory</h1>
+        <p className="text-gray-400 mb-8">Organized by main category — Download, Search, Movie, 18+, Anime, News, Education & AI Tools.</p>
+
+        {/* API Cards List */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {endpointsList.map((api) => (
+            <div key={api.id} className="bg-[#141414] rounded-2xl p-6 border border-gray-800 hover:border-gray-600 transition-all">
+              <div className="flex justify-between items-center mb-4">
+                <span className="bg-green-500/10 text-green-400 text-xs font-semibold px-3 py-1 rounded-full border border-green-500/20">
+                  ● Active
+                </span>
+                <span className="bg-blue-500/10 text-blue-400 text-xs font-semibold px-3 py-1 rounded border border-blue-500/20">
+                  GET
+                </span>
+              </div>
+              <h3 className="text-lg font-bold text-white mb-1">{api.name}</h3>
+              <p className="text-gray-400 text-sm mb-4">{api.desc}</p>
+              
+              <div className="bg-[#0a0a0a] p-3 rounded-lg border border-gray-800 text-sm font-mono text-gray-300 flex justify-between items-center mb-4">
+                <span className="truncate">https://api.shaggytech.online/api{api.path}</span>
+              </div>
+
+              <button 
+                onClick={() => handleTryLive(api)}
+                className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-medium py-2.5 rounded-lg flex items-center justify-center gap-2 transition-all"
+              >
+                <Play size={16} /> Try Live
+              </button>
             </div>
-            <button 
-              onClick={testApi}
-              className="bg-blue-600 hover:bg-blue-700 px-6 py-3 rounded-lg font-medium flex items-center gap-2 transition"
-            >
-              {loading ? 'Testing...' : <><Play size={18} /> Try Live</>}
-            </button>
-          </div>
-          
-          <div className="flex gap-2">
-            <span className="bg-blue-600 px-3 py-1 rounded-full text-sm">All</span>
-            <span className="bg-gray-800 px-3 py-1 rounded-full text-sm text-gray-400">Movie</span>
-            <span className="bg-gray-800 px-3 py-1 rounded-full text-sm text-gray-400">TV Show</span>
-          </div>
+          ))}
         </div>
-
-        {/* API Route Card */}
-        <div className="bg-[#141414] p-6 rounded-xl border border-gray-800">
-          <div className="flex justify-between items-center mb-2">
-            <span className="bg-green-500/20 text-green-400 text-xs px-2 py-1 rounded">GET</span>
-            <span className="text-gray-500 text-sm">SinhalaSub · API Key</span>
-          </div>
-          <h3 className="text-lg font-semibold font-mono text-blue-400">/sinhalasub/search</h3>
-          <p className="text-gray-400 text-sm mt-2">Search endpoint · Params: q, query</p>
-          
-          <div className="mt-4 bg-[#0a0a0a] p-3 rounded-lg border border-gray-800 text-sm font-mono text-gray-300 overflow-x-auto">
-            {`https://api.shaggytech.online/api/sinhalasub?type=search&q=${query}`}
-          </div>
-        </div>
-
-        {/* Result Output */}
-        {result && (
-          <div className="mt-6 bg-[#141414] p-4 rounded-xl border border-gray-800">
-            <h4 className="text-sm text-gray-400 mb-2">Response:</h4>
-            <pre className="bg-[#0a0a0a] p-4 rounded-lg text-xs overflow-auto max-h-96 text-green-300">
-              {JSON.stringify(result, null, 2)}
-            </pre>
-          </div>
-        )}
       </div>
+
+      {/* Try Live Modal (Popup) */}
+      {selectedApi && (
+        <div className="fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-50">
+          <div className="bg-[#141414] w-full max-w-2xl rounded-2xl border border-gray-700 shadow-2xl flex flex-col max-h-[90vh]">
+            
+            {/* Modal Header */}
+            <div className="flex justify-between items-center p-5 border-b border-gray-800">
+              <div>
+                <h2 className="text-xl font-bold text-white flex items-center gap-2">
+                  <span className="bg-blue-600 text-xs px-2 py-1 rounded">GET</span> 
+                  {selectedApi.path}
+                </h2>
+                <p className="text-sm text-gray-400 mt-1">Site: SinhalaSub (sinhalasub.lk)</p>
+              </div>
+              <button onClick={() => setSelectedApi(null)} className="text-gray-400 hover:text-white bg-gray-800 p-2 rounded-lg">
+                <X size={20} />
+              </button>
+            </div>
+
+            {/* Modal Body (Inputs) */}
+            <div className="p-5 overflow-y-auto">
+              <h3 className="text-sm font-semibold text-gray-300 mb-4">Parameters & Authentication</h3>
+              <div className="space-y-4">
+                {selectedApi.params.map((param) => (
+                  <div key={param.name}>
+                    <label className="block text-sm text-gray-400 mb-1">
+                      {param.name} <span className="text-xs bg-gray-800 px-2 py-0.5 rounded text-gray-300 ml-2">QUERY</span>
+                    </label>
+                    <input 
+                      type="text" 
+                      placeholder={param.placeholder}
+                      className="w-full bg-[#0a0a0a] border border-gray-700 rounded-lg p-3 text-white focus:outline-none focus:border-blue-500"
+                      onChange={(e) => setInputValues({...inputValues, [param.name]: e.target.value})}
+                    />
+                  </div>
+                ))}
+                <div>
+                  <label className="block text-sm text-gray-400 mb-1">
+                    api_key <span className="text-xs bg-gray-800 px-2 py-0.5 rounded text-gray-300 ml-2">HEADER / QUERY</span>
+                  </label>
+                  <input 
+                    type="text" 
+                    readOnly
+                    value="shaggy_live_xxxxxxxxxxxx" // ඔයාගේ site එකේ key එකක්
+                    className="w-full bg-[#0a0a0a] border border-gray-700 rounded-lg p-3 text-gray-500 cursor-not-allowed"
+                  />
+                  <p className="text-xs text-gray-500 mt-1">* ඔයාගේ API එක පාවිච්චි කරන්න ලොග් වෙන්න ඕනේ.</p>
+                </div>
+              </div>
+
+              {/* Send Button */}
+              <button 
+                onClick={sendRequest}
+                disabled={loading}
+                className="w-full mt-6 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-medium py-3 rounded-lg flex items-center justify-center gap-2"
+              >
+                {loading ? <Loader2 className="animate-spin" size={18} /> : 'Send Live Request'}
+              </button>
+
+              {/* Response Area */}
+              {response && (
+                <div className="mt-6">
+                  <div className="flex justify-between items-center mb-2">
+                    <span className="text-green-400 text-sm font-semibold">✓ HTTP 200</span>
+                    <button className="text-xs bg-gray-800 px-3 py-1 rounded flex items-center gap-1 hover:bg-gray-700 text-gray-300">
+                      <Copy size={12}/> Copy Response
+                    </button>
+                  </div>
+                  <pre className="bg-[#0a0a0a] p-4 rounded-xl border border-gray-800 text-green-300 text-xs overflow-auto max-h-64">
+                    {JSON.stringify(response, null, 2)}
+                  </pre>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
