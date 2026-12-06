@@ -1,57 +1,48 @@
 import { useState, useEffect } from 'react';
-import { Play, X, Loader2, Key } from 'lucide-react';
+import Sidebar from '../components/Sidebar';
+import { Menu, Play, X, Loader2, Key, Search, Copy, CheckCircle2 } from 'lucide-react';
 import axios from 'axios';
-import Link from 'next/link';
+import { useRouter } from 'next/router';
 
-const apiCategories = [
-  {
-    title: "SinhalaSub - Movie & TV",
-    endpoints: [
-      { id: 'search', site: 'sinhalasub', name: 'Search', path: '/proxy/sinhalasub/search', params: [{ name: 'q', placeholder: 'spider' }] },
-      { id: 'movie', site: 'sinhalasub', name: 'Movie Info', path: '/proxy/sinhalasub/movie', params: [{ name: 'url', placeholder: 'https://sinhalasub.lk/movies/...' }] },
-      { id: 'tvshow', site: 'sinhalasub', name: 'TV Show Info', path: '/proxy/sinhalasub/tvshow', params: [{ name: 'url', placeholder: 'https://sinhalasub.lk/tvshows/...' }] },
-      { id: 'dl', site: 'sinhalasub', name: 'Download Link', path: '/proxy/sinhalasub/dl', params: [{ name: 'url', placeholder: 'https://sinhalasub.lk/links/...' }] },
-    ]
-  },
-  {
-    title: "SinhalaCartoons - Cartoon Movies & Series",
-    endpoints: [
-      { id: 'search', site: 'sinhalacartoons', name: 'Search', path: '/proxy/sinhalacartoons/search', params: [{ name: 'query', placeholder: 'ben' }, { name: 'page', placeholder: '1' }] },
-      { id: 'info', site: 'sinhalacartoons', name: 'Movie/Show Info', path: '/proxy/sinhalacartoons/info', params: [{ name: 'url', placeholder: 'https://sinhalacartoons.com/...' }] },
-      { id: 'tvshow', site: 'sinhalacartoons', name: 'TV Show Episodes', path: '/proxy/sinhalacartoons/tvshow', params: [{ name: 'url', placeholder: '...' }, { name: 'ep', placeholder: '1' }] },
-      { id: 'dl', site: 'sinhalacartoons', name: 'Download Links', path: '/proxy/sinhalacartoons/dl', params: [{ name: 'url', placeholder: '...' }] },
-    ]
-  }
+const apiEndpoints = [
+  { site: 'sinhalasub', type: 'search', name: 'SinhalaSub — Search', path: '/sinhalasub/search', params: [{ name: 'q', placeholder: 'spider' }] },
+  { site: 'sinhalasub', type: 'movie', name: 'SinhalaSub — Movie Info', path: '/sinhalasub/movie', params: [{ name: 'url', placeholder: 'https://sinhalasub.lk/movies/...' }] },
+  { site: 'sinhalasub', type: 'tvshow', name: 'SinhalaSub — TV Show Info', path: '/sinhalasub/tvshow', params: [{ name: 'url', placeholder: 'https://sinhalasub.lk/tvshows/...' }] },
+  { site: 'sinhalasub', type: 'episode', name: 'SinhalaSub — Episode Info', path: '/sinhalasub/episode', params: [{ name: 'url', placeholder: 'https://sinhalasub.lk/episodes/...' }] },
+  { site: 'sinhalasub', type: 'dl', name: 'SinhalaSub — Download Links', path: '/sinhalasub/dl', params: [{ name: 'url', placeholder: 'https://sinhalasub.lk/links/...' }] },
+  { site: 'sinhalacartoons', type: 'search', name: 'SinhalaCartoons — Search', path: '/sinhalacartoons/search', params: [{ name: 'query', placeholder: 'ben' }, { name: 'page', placeholder: '1' }] },
+  { site: 'sinhalacartoons', type: 'info', name: 'SinhalaCartoons — Info', path: '/sinhalacartoons/info', params: [{ name: 'url', placeholder: 'https://sinhalacartoons.com/...' }] },
+  { site: 'sinhalacartoons', type: 'tvshow', name: 'SinhalaCartoons — TV Show', path: '/sinhalacartoons/tvshow', params: [{ name: 'url', placeholder: '...' }, { name: 'ep', placeholder: '1' }] },
+  { site: 'sinhalacartoons', type: 'dl', name: 'SinhalaCartoons — Download', path: '/sinhalacartoons/dl', params: [{ name: 'url', placeholder: '...' }] },
 ];
 
 export default function Docs() {
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [user, setUser] = useState(null);
   const [selectedApi, setSelectedApi] = useState(null);
   const [inputValues, setInputValues] = useState({});
   const [response, setResponse] = useState(null);
   const [loading, setLoading] = useState(false);
+  const router = useRouter();
 
   useEffect(() => {
     const savedUser = localStorage.getItem('shaggy_user');
     if (savedUser) setUser(JSON.parse(savedUser));
   }, []);
 
-  const handleTryLive = (api) => {
-    setSelectedApi(api);
-    setResponse(null);
-    setInputValues({});
+  const handleLogout = () => {
+    localStorage.removeItem('shaggy_user');
+    setUser(null);
+    router.push('/login');
   };
 
   const sendRequest = async () => {
-    if (!user) return alert("Please login first to use the API.");
+    if (!user) return alert("Please login first.");
     setLoading(true);
     setResponse(null);
     try {
-      // Auto-fill API Key using logged-in user's key
-      const paramsWithKey = { ...inputValues, api_key: user.apiKey };
-      const queryParams = new URLSearchParams(paramsWithKey).toString();
-      
-      const res = await axios.get(`/api${selectedApi.path}?${queryParams}`);
+      const queryParams = new URLSearchParams({ ...inputValues, api_key: user.apiKey }).toString();
+      const res = await axios.get(`/api/proxy${selectedApi.path}?${queryParams}`);
       setResponse(res.data);
     } catch (error) {
       setResponse(error.response?.data || { error: "Request failed" });
@@ -60,82 +51,107 @@ export default function Docs() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0a0a0a] text-gray-200 p-4 md:p-8 font-sans">
-      <div className="max-w-6xl mx-auto">
-        <div className="flex justify-between items-center mb-8">
-          <h1 className="text-3xl font-bold text-white">API Directory</h1>
-          <Link href="/" className="text-blue-400 hover:underline">← Back to Dashboard</Link>
-        </div>
+    <div className="min-h-screen bg-[#050505] text-white font-sans flex">
+      <Sidebar isOpen={isSidebarOpen} setIsOpen={setIsSidebarOpen} user={user} onLogout={handleLogout} />
 
-        {apiCategories.map((category, idx) => (
-          <div key={idx} className="mb-10">
-            <h2 className="text-xl font-bold text-white mb-4 border-l-4 border-blue-500 pl-3">{category.title}</h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {category.endpoints.map((api, i) => (
-                <div key={i} className="bg-[#141414] rounded-2xl p-6 border border-gray-800 hover:border-blue-500/50 transition-all">
-                  <div className="flex justify-between items-center mb-4">
-                    <span className="bg-green-500/10 text-green-400 text-xs font-semibold px-3 py-1 rounded-full border border-green-500/20">● Active</span>
-                    <span className="bg-blue-500/10 text-blue-400 text-xs font-semibold px-3 py-1 rounded border border-blue-500/20">GET</span>
-                  </div>
-                  <h3 className="text-lg font-bold text-white mb-1">{api.name}</h3>
-                  <div className="bg-[#0a0a0a] p-3 rounded-lg border border-gray-800 text-xs font-mono text-gray-400 truncate mb-4">
-                    {api.path}
-                  </div>
-                  <button onClick={() => handleTryLive(api)} className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-medium py-2 rounded-lg flex items-center justify-center gap-2">
-                    <Play size={16} /> Try Live
-                  </button>
-                </div>
-              ))}
-            </div>
+      <div className="flex-1 lg:ml-[280px] w-full overflow-hidden">
+        <nav className="border-b border-gray-800/50 p-4 flex justify-between items-center bg-[#050505]/80 backdrop-blur-md sticky top-0 z-30">
+          <div className="flex items-center gap-4">
+            <button onClick={() => setIsSidebarOpen(true)} className="lg:hidden text-gray-400 hover:text-white"><Menu size={24} /></button>
+            <h2 className="text-lg font-semibold text-gray-200 hidden sm:block">API Directory</h2>
           </div>
-        ))}
+        </nav>
+
+        <main className="p-4 md:p-8 max-w-7xl mx-auto">
+          <div className="mb-8">
+            <h1 className="text-2xl font-bold mb-2">API Directory <span className="text-blue-500 text-lg">({apiEndpoints.length} Routes)</span></h1>
+            <p className="text-gray-400 text-sm">Organized by main category. Select an endpoint to test live.</p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {apiEndpoints.map((api, i) => (
+              <div key={i} className="bg-[#0f0f13] rounded-2xl p-5 border border-gray-800 hover:border-gray-600 transition-colors flex flex-col">
+                <div className="flex justify-between items-center mb-3">
+                  <span className="bg-green-500/10 text-green-400 text-[10px] font-bold px-2 py-1 rounded border border-green-500/20 uppercase tracking-wider">Active</span>
+                  <span className="bg-blue-500/10 text-blue-400 text-[10px] font-bold px-2 py-1 rounded border border-blue-500/20">GET</span>
+                </div>
+                <h3 className="text-md font-bold text-gray-100 mb-1">{api.name}</h3>
+                <p className="text-xs text-gray-500 font-mono mb-4 flex-1">{api.path}</p>
+                
+                <div className="bg-[#050505] p-2 rounded-lg border border-gray-800 text-[10px] font-mono text-gray-400 truncate mb-4 flex items-center justify-between">
+                  <span>https://api.shaggytech.online/api/proxy{api.path}</span>
+                  <Copy size={12} className="text-gray-500 cursor-pointer hover:text-white" />
+                </div>
+                
+                <button onClick={() => { setSelectedApi(api); setResponse(null); setInputValues({}); }} className="w-full bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold py-2 rounded-lg flex items-center justify-center gap-2 transition-colors">
+                  <Play size={14} /> Try Live
+                </button>
+              </div>
+            ))}
+          </div>
+        </main>
       </div>
 
-      {/* Modal */}
+      {/* TRY LIVE MODAL */}
       {selectedApi && (
-        <div className="fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-50">
-          <div className="bg-[#141414] w-full max-w-2xl rounded-2xl border border-gray-700 shadow-2xl flex flex-col max-h-[90vh]">
-            <div className="flex justify-between items-center p-5 border-b border-gray-800">
-              <div>
-                <h2 className="text-xl font-bold text-white flex items-center gap-2">
-                  <span className="bg-blue-600 text-xs px-2 py-1 rounded">GET</span> {selectedApi.path}
-                </h2>
+        <div className="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 z-[100]">
+          <div className="bg-[#0f0f13] w-full max-w-2xl rounded-2xl border border-gray-700 shadow-2xl flex flex-col max-h-[90vh] overflow-hidden">
+            
+            <div className="flex justify-between items-center p-5 border-b border-gray-800 bg-[#121216]">
+              <div className="flex items-center gap-3">
+                <span className="bg-blue-600 text-white text-xs font-bold px-2 py-1 rounded">GET</span>
+                <h2 className="text-lg font-bold font-mono text-gray-200">{selectedApi.path}</h2>
               </div>
-              <button onClick={() => setSelectedApi(null)} className="text-gray-400 hover:text-white bg-gray-800 p-2 rounded-lg"><X size={20} /></button>
+              <button onClick={() => setSelectedApi(null)} className="text-gray-400 hover:text-white bg-gray-800 p-1.5 rounded-lg transition-colors"><X size={18} /></button>
             </div>
             
             <div className="p-5 overflow-y-auto custom-scrollbar">
               <div className="space-y-4">
+                <h3 className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Parameters & Authentication</h3>
+                
                 {selectedApi.params.map((param) => (
                   <div key={param.name}>
-                    <label className="block text-sm text-gray-400 mb-1">{param.name} <span className="text-xs bg-gray-800 px-2 py-0.5 rounded ml-2">QUERY</span></label>
+                    <label className="block text-xs text-gray-400 mb-1 flex items-center justify-between">
+                      {param.name} <span className="bg-gray-800 text-[10px] px-1.5 py-0.5 rounded text-gray-400">QUERY</span>
+                    </label>
                     <input type="text" placeholder={param.placeholder}
-                      className="w-full bg-[#0a0a0a] border border-gray-700 rounded-lg p-3 text-white focus:border-blue-500 outline-none"
+                      className="w-full bg-[#050505] border border-gray-700 rounded-lg p-3 text-sm text-white focus:border-blue-500 outline-none transition-colors"
                       onChange={(e) => setInputValues({...inputValues, [param.name]: e.target.value})}
                     />
                   </div>
                 ))}
+                
                 <div>
-                  <label className="block text-sm text-gray-400 mb-1 flex items-center gap-2">
-                    api_key <span className="text-xs bg-gray-800 px-2 py-0.5 rounded">HEADER / QUERY</span>
-                    {user && <span className="text-xs text-green-400 flex items-center gap-1"><Key size={12}/> Auto-filled</span>}
+                  <label className="block text-xs text-gray-400 mb-1 flex items-center justify-between">
+                    api_key <span className="bg-gray-800 text-[10px] px-1.5 py-0.5 rounded text-gray-400">HEADER / QUERY</span>
                   </label>
-                  <input type="text" readOnly value={user ? user.apiKey : "Please login to auto-fill"} 
-                    className={`w-full bg-[#0a0a0a] border border-gray-700 rounded-lg p-3 outline-none ${user ? 'text-green-400' : 'text-gray-500'}`} />
+                  <div className="relative">
+                    <input type="text" readOnly value={user ? user.apiKey : "Please login"} 
+                      className={`w-full bg-[#050505] border border-gray-700 rounded-lg p-3 text-sm outline-none ${user ? 'text-green-400 font-mono' : 'text-red-400'}`} />
+                    {user && <CheckCircle2 size={16} className="absolute right-3 top-3 text-green-500" />}
+                  </div>
                 </div>
               </div>
 
+              {/* URL Preview */}
+              <div className="mt-5 bg-[#050505] p-3 rounded-lg border border-gray-800 text-xs font-mono text-gray-400 truncate flex justify-between items-center">
+                <span>https://api.shaggytech.online/api/proxy{selectedApi.path}?{new URLSearchParams(inputValues).toString()}&api_key=...</span>
+                <button className="bg-gray-800 px-3 py-1.5 rounded text-gray-300 hover:text-white ml-2 whitespace-nowrap">Copy URL</button>
+              </div>
+
               <button onClick={sendRequest} disabled={loading || !user} 
-                className="w-full mt-6 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-medium py-3 rounded-lg flex items-center justify-center gap-2 disabled:opacity-50">
+                className="w-full mt-6 bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 rounded-lg flex items-center justify-center gap-2 disabled:opacity-50 transition-colors">
                 {loading ? <Loader2 className="animate-spin" size={18} /> : 'Send Live Request'}
               </button>
 
+              {/* Response Area */}
               {response && (
                 <div className="mt-6">
                   <div className="flex justify-between items-center mb-2">
-                    <span className={response.error ? "text-red-400 text-sm" : "text-green-400 text-sm"}>{response.error ? "✗ Error" : "✓ HTTP 200"}</span>
+                    <span className={response.error ? "text-red-400 text-xs font-bold" : "text-green-400 text-xs font-bold"}>{response.error ? "✗ Error" : "✓ HTTP 200"}</span>
+                    <button onClick={() => navigator.clipboard.writeText(JSON.stringify(response, null, 2))} className="text-[10px] bg-gray-800 px-2 py-1 rounded text-gray-300 hover:text-white flex items-center gap-1 transition-colors"><Copy size={12}/> Copy Response</button>
                   </div>
-                  <pre className="bg-[#0a0a0a] p-4 rounded-xl border border-gray-800 text-green-300 text-xs overflow-auto max-h-64 custom-scrollbar">
+                  <pre className="bg-[#050505] p-4 rounded-xl border border-gray-800 text-green-300 text-xs overflow-auto max-h-64 font-mono custom-scrollbar">
                     {JSON.stringify(response, null, 2)}
                   </pre>
                 </div>
