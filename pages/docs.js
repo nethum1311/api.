@@ -1,29 +1,6 @@
-// Docs Component එක ඇතුළේ (useState එක්ක)
-const [searchTerm, setSearchTerm] = useState('');
-
-// යටින් තියෙන Grid එක Filter කරන්න
-const filteredEndpoints = apiEndpoints.filter(api => 
-  api.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
-  api.path.toLowerCase().includes(searchTerm.toLowerCase())
-);
-
-// JSX එකේ UI එක (Grid එකට උඩින්)
-<div className="mb-8 relative max-w-xl">
-  <Search className="absolute left-4 top-3.5 text-gray-500" size={20} />
-  <input 
-    type="text"
-    placeholder="Search by category, route, title..."
-    value={searchTerm}
-    onChange={(e) => setSearchTerm(e.target.value)}
-    className="w-full bg-[#0f0f13] border border-gray-700 rounded-xl py-3 pl-12 pr-4 text-white focus:border-blue-500 outline-none transition-colors"
-  />
-</div>
-
-// Grid එක ඇතුළේ map කරද්දී filteredEndpoints පාවිච්චි කරන්න
-{filteredEndpoints.map((api, i) => ( ... ))}
 import { useState, useEffect } from 'react';
 import Sidebar from '../components/Sidebar';
-import { Menu, Play, X, Loader2, Key, Copy, CheckCircle2 } from 'lucide-react';
+import { Menu, Play, X, Loader2, Key, Search, Copy, CheckCircle2 } from 'lucide-react';
 import axios from 'axios';
 import { useRouter } from 'next/router';
 
@@ -77,6 +54,7 @@ export default function Docs() {
   const [inputValues, setInputValues] = useState({});
   const [response, setResponse] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [searchTerm, setSearchTerm] = useState(''); // Search Bar එකට
   const router = useRouter();
 
   useEffect(() => {
@@ -114,6 +92,12 @@ export default function Docs() {
     setLoading(false);
   };
 
+  // Search කරන වචනයට ගැලපෙන API එකක් විතරක් පෙන්නන්න
+  const filteredEndpoints = apiEndpoints.filter(api => 
+    api.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
+    api.path.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
   return (
     <div className="min-h-screen bg-[#050505] text-white font-sans flex">
       <Sidebar isOpen={isSidebarOpen} setIsOpen={setIsSidebarOpen} user={user} onLogout={handleLogout} />
@@ -129,11 +113,23 @@ export default function Docs() {
         <main className="p-4 md:p-8 max-w-7xl mx-auto">
           <div className="mb-8">
             <h1 className="text-2xl font-bold mb-2">API Directory <span className="text-blue-500 text-lg">({apiEndpoints.length} Routes)</span></h1>
-            <p className="text-gray-400 text-sm">Organized by main category. Select an endpoint to test live.</p>
+            <p className="text-gray-400 text-sm mb-6">Organized by main category. Select an endpoint to test live.</p>
+            
+            {/* Search Bar */}
+            <div className="relative max-w-xl">
+              <Search className="absolute left-4 top-3.5 text-gray-500" size={20} />
+              <input 
+                type="text"
+                placeholder="Search by category, route, title..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="w-full bg-[#0f0f13] border border-gray-700 rounded-xl py-3 pl-12 pr-4 text-white focus:border-blue-500 outline-none transition-colors"
+              />
+            </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {apiEndpoints.map((api, i) => (
+            {filteredEndpoints.map((api, i) => (
               <div key={i} className="bg-[#0f0f13] rounded-2xl p-5 border border-gray-800 hover:border-gray-600 transition-colors flex flex-col">
                 <div className="flex justify-between items-center mb-3">
                   <span className="bg-green-500/10 text-green-400 text-[10px] font-bold px-2 py-1 rounded border border-green-500/20 uppercase tracking-wider">Active</span>
@@ -152,6 +148,11 @@ export default function Docs() {
                 </button>
               </div>
             ))}
+            {filteredEndpoints.length === 0 && (
+               <div className="col-span-full text-center py-10 text-gray-500">
+                 No API endpoints found for "{searchTerm}"
+               </div>
+            )}
           </div>
         </main>
       </div>
