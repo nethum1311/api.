@@ -1,19 +1,72 @@
 import { useState, useEffect } from 'react';
 import Sidebar from '../components/Sidebar';
-import { Menu, Play, X, Loader2, Key, Search, Copy, CheckCircle2 } from 'lucide-react';
+import { Menu, Play, X, Loader2, Key, Copy, CheckCircle2 } from 'lucide-react';
 import axios from 'axios';
 import { useRouter } from 'next/router';
 
+// ඔයාගේ API එකේ හැම endpoint එකකටම අවශ්‍ය Parameters සහ Default Values මෙතන
 const apiEndpoints = [
-  { site: 'sinhalasub', type: 'search', name: 'SinhalaSub — Search', path: '/sinhalasub/search', params: [{ name: 'q', placeholder: 'spider' }] },
-  { site: 'sinhalasub', type: 'movie', name: 'SinhalaSub — Movie Info', path: '/sinhalasub/movie', params: [{ name: 'url', placeholder: 'https://sinhalasub.lk/movies/...' }] },
-  { site: 'sinhalasub', type: 'tvshow', name: 'SinhalaSub — TV Show Info', path: '/sinhalasub/tvshow', params: [{ name: 'url', placeholder: 'https://sinhalasub.lk/tvshows/...' }] },
-  { site: 'sinhalasub', type: 'episode', name: 'SinhalaSub — Episode Info', path: '/sinhalasub/episode', params: [{ name: 'url', placeholder: 'https://sinhalasub.lk/episodes/...' }] },
-  { site: 'sinhalasub', type: 'dl', name: 'SinhalaSub — Download Links', path: '/sinhalasub/dl', params: [{ name: 'url', placeholder: 'https://sinhalasub.lk/links/...' }] },
-  { site: 'sinhalacartoons', type: 'search', name: 'SinhalaCartoons — Search', path: '/sinhalacartoons/search', params: [{ name: 'query', placeholder: 'ben' }, { name: 'page', placeholder: '1' }] },
-  { site: 'sinhalacartoons', type: 'info', name: 'SinhalaCartoons — Info', path: '/sinhalacartoons/info', params: [{ name: 'url', placeholder: 'https://sinhalacartoons.com/...' }] },
-  { site: 'sinhalacartoons', type: 'tvshow', name: 'SinhalaCartoons — TV Show', path: '/sinhalacartoons/tvshow', params: [{ name: 'url', placeholder: '...' }, { name: 'ep', placeholder: '1' }] },
-  { site: 'sinhalacartoons', type: 'dl', name: 'SinhalaCartoons — Download', path: '/sinhalacartoons/dl', params: [{ name: 'url', placeholder: '...' }] },
+  { 
+    site: 'sinhalasub', type: 'search', name: 'SinhalaSub — Search', path: '/sinhalasub/search', 
+    params: [
+      { name: 'q', defaultValue: 'spider' }, 
+      { name: 'query', defaultValue: 'spider' }
+    ] 
+  },
+  { 
+    site: 'sinhalasub', type: 'movie', name: 'SinhalaSub — Movie Info', path: '/sinhalasub/movie', 
+    params: [
+      { name: 'url', defaultValue: 'https://sinhalasub.lk/movies/spider-man-2002-sinhala-subtitles/' }
+    ] 
+  },
+  { 
+    site: 'sinhalasub', type: 'tvshow', name: 'SinhalaSub — TV Show Info', path: '/sinhalasub/tvshow', 
+    params: [
+      { name: 'url', defaultValue: 'https://sinhalasub.lk/tvshows/game-of-thrones-2011-sinhala-subtitles/' }
+    ] 
+  },
+  { 
+    site: 'sinhalasub', type: 'episode', name: 'SinhalaSub — Episode Info', path: '/sinhalasub/episode', 
+    params: [
+      { name: 'url', defaultValue: 'https://sinhalasub.lk/episodes/game-of-thrones-s08e01/' }
+    ] 
+  },
+  { 
+    site: 'sinhalasub', type: 'dl', name: 'SinhalaSub — Download Links', path: '/sinhalasub/dl', 
+    params: [
+      { name: 'url', defaultValue: 'https://sinhalasub.lk/links/dblodnfudz/' }
+    ] 
+  },
+  { 
+    site: 'sinhalacartoons', type: 'search', name: 'SinhalaCartoons — Search', path: '/sinhalacartoons/search', 
+    params: [
+      { name: 'query', defaultValue: 'ben' }, 
+      { name: 'q', defaultValue: 'ben' },
+      { name: 'page', defaultValue: '1' }
+    ] 
+  },
+  { 
+    site: 'sinhalacartoons', type: 'info', name: 'SinhalaCartoons — Info', path: '/sinhalacartoons/info', 
+    params: [
+      { name: 'url', defaultValue: 'https://sinhalacartoons.com/the-bad-guys-2-sinhala-dubbed/' }
+    ] 
+  },
+  { 
+    site: 'sinhalacartoons', type: 'tvshow', name: 'SinhalaCartoons — TV Show', path: '/sinhalacartoons/tvshow', 
+    params: [
+      { name: 'url', defaultValue: 'https://sinhalacartoons.com/ben-10-omniverse-season-8/' }, 
+      { name: 'ep', defaultValue: '1' },
+      { name: 'episode', defaultValue: '1' }
+    ] 
+  },
+  { 
+    site: 'sinhalacartoons', type: 'dl', name: 'SinhalaCartoons — Download', path: '/sinhalacartoons/dl', 
+    params: [
+      { name: 'url', defaultValue: 'https://sinhalacartoons.com/the-bad-guys-2-sinhala-dubbed/' },
+      { name: 'ep', defaultValue: '1' },
+      { name: 'episode', defaultValue: '1' }
+    ] 
+  },
 ];
 
 export default function Docs() {
@@ -34,6 +87,19 @@ export default function Docs() {
     localStorage.removeItem('shaggy_user');
     setUser(null);
     router.push('/login');
+  };
+
+  // Try Live එබුවම Default values ටික auto-fill වීම
+  const handleTryLive = (api) => {
+    setSelectedApi(api);
+    setResponse(null);
+    
+    // Default values ටික state එකට දැමීම
+    const initialValues = {};
+    api.params.forEach(param => {
+      initialValues[param.name] = param.defaultValue;
+    });
+    setInputValues(initialValues);
   };
 
   const sendRequest = async () => {
@@ -83,7 +149,7 @@ export default function Docs() {
                   <Copy size={12} className="text-gray-500 cursor-pointer hover:text-white" />
                 </div>
                 
-                <button onClick={() => { setSelectedApi(api); setResponse(null); setInputValues({}); }} className="w-full bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold py-2 rounded-lg flex items-center justify-center gap-2 transition-colors">
+                <button onClick={() => handleTryLive(api)} className="w-full bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold py-2 rounded-lg flex items-center justify-center gap-2 transition-colors">
                   <Play size={14} /> Try Live
                 </button>
               </div>
@@ -114,7 +180,9 @@ export default function Docs() {
                     <label className="block text-xs text-gray-400 mb-1 flex items-center justify-between">
                       {param.name} <span className="bg-gray-800 text-[10px] px-1.5 py-0.5 rounded text-gray-400">QUERY</span>
                     </label>
-                    <input type="text" placeholder={param.placeholder}
+                    <input 
+                      type="text" 
+                      value={inputValues[param.name] || ''} // Value එක state එකෙන් ගන්නවා
                       className="w-full bg-[#050505] border border-gray-700 rounded-lg p-3 text-sm text-white focus:border-blue-500 outline-none transition-colors"
                       onChange={(e) => setInputValues({...inputValues, [param.name]: e.target.value})}
                     />
