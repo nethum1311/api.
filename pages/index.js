@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react';
 import Sidebar from '../components/Sidebar';
-import { Menu, Activity, Zap, Users, Server, Trophy } from 'lucide-react';
+import { Menu, Activity, Zap, Users, Server, Trophy, Key } from 'lucide-react'; // <-- Key එක මෙතනට එකතු කළා
 import { useRouter } from 'next/router';
 import { LineChart, Line, ResponsiveContainer } from 'recharts';
+import { SITE_NAME } from '../config'; // <-- SITE_NAME මෙතනින් Import කළා
 
 const chartData = [{ v: 10 }, { v: 25 }, { v: 15 }, { v: 40 }, { v: 30 }, { v: 60 }, { v: 45 }];
 const chartData2 = [{ v: 30 }, { v: 20 }, { v: 50 }, { v: 35 }, { v: 70 }, { v: 50 }, { v: 80 }];
