@@ -5,7 +5,7 @@ export default async function handler(req, res) {
 
   const { username, amount, adminKey } = req.body;
 
-  // අපේ Admin Key එක චෙක් කිරීම
+  // ඔයාගේ Admin Key එක (ආරක්ෂාවට)
   if (adminKey !== "0784224161") {
     return res.status(401).json({ error: "Unauthorized access" });
   }
