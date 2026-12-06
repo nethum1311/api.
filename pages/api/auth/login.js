@@ -1,72 +1,53 @@
-import { useState } from 'react';
-import axios from 'axios';
-import { useRouter } from 'next/router';
-import { Zap, Key } from 'lucide-react';
+import clientPromise from '../../../lib/db';
+import bcrypt from 'bcryptjs';
 
-export default function Login() {
-  const [isLogin, setIsLogin] = useState(true);
-  const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
-  const router = useRouter();
+export default async function handler(req, res) {
+  // POST request එකක් පමණක් බාරගන්නවා
+  if (req.method !== 'POST') {
+    return res.status(405).json({ error: "Method not allowed" });
+  }
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setError('');
-    const endpoint = isLogin ? '/api/auth/login' : '/api/auth/register';
+  const { username, password } = req.body;
+
+  // Username සහ Password එවලා තියෙනවද බලනවා
+  if (!username || !password) {
+    return res.status(400).json({ error: "Username and password are required" });
+  }
+
+  try {
+    // 1. Database එකට Connect වීම
+    const client = await clientPromise;
+    const db = client.db("shaggy_api"); // ඔයාගේ Database එකේ නම
     
-    try {
-      const res = await axios.post(endpoint, { username, password });
-      if (!isLogin) {
-        alert(`Registration successful!\nYour API Key: ${res.data.apiKey}\nPlease login.`);
-        setIsLogin(true);
-      } else {
-        localStorage.setItem('shaggy_user', JSON.stringify(res.data));
-        router.push('/');
-      }
-    } catch (err) {
-      setError(err.response?.data?.error || 'Something went wrong');
+    // 2. User ව හොයාගැනීම
+    const user = await db.collection("users").findOne({ username });
+    
+    if (!user) {
+      return res.status(400).json({ error: "User not found. Please register first." });
     }
-  };
 
-  return (
-    <div className="min-h-screen bg-[#050505] flex items-center justify-center p-4">
-      <div className="bg-[#0f0f13] p-8 rounded-3xl border border-gray-800 w-full max-w-md shadow-2xl">
-        
-        <div className="flex justify-center mb-6">
-          <div className="bg-gradient-to-br from-blue-500 to-purple-600 p-3 rounded-2xl shadow-lg shadow-blue-500/20">
-            <Zap size={32} className="text-white" />
-          </div>
-        </div>
+    // 3. Password එක චෙක් කිරීම (Hash එක සමඟ)
+    const validPassword = await bcrypt.compare(password, user.password);
+    
+    if (!validPassword) {
+      return res.status(400).json({ error: "Invalid password. Please try again." });
+    }
 
-        <h2 className="text-2xl font-bold text-white mb-2 text-center">{isLogin ? 'Welcome Back' : 'Create Account'}</h2>
-        <p className="text-gray-400 text-sm text-center mb-8">{isLogin ? 'Login to access your API keys' : 'Sign up to get 150 free requests'}</p>
-        
-        {error && <p className="text-red-500 text-xs mb-4 text-center bg-red-500/10 p-2 rounded border border-red-500/20">{error}</p>}
-        
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label className="text-xs text-gray-400 font-semibold mb-1 block">Username</label>
-            <input type="text" value={username} onChange={e => setUsername(e.target.value)} 
-              className="w-full bg-[#050505] border border-gray-700 rounded-xl p-3 text-sm text-white focus:border-blue-500 outline-none transition-colors" required />
-          </div>
-          <div>
-            <label className="text-xs text-gray-400 font-semibold mb-1 block">Password</label>
-            <input type="password" value={password} onChange={e => setPassword(e.target.value)} 
-              className="w-full bg-[#050505] border border-gray-700 rounded-xl p-3 text-sm text-white focus:border-blue-500 outline-none transition-colors" required />
-          </div>
-          <button type="submit" className="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 rounded-xl mt-4 transition-colors">
-            {isLogin ? 'Login' : 'Register'}
-          </button>
-        </form>
-        
-        <p className="text-gray-500 text-xs text-center mt-6">
-          {isLogin ? "Don't have an account? " : "Already have an account? "}
-          <button onClick={() => setIsLogin(!isLogin)} className="text-blue-400 hover:text-blue-300 font-semibold">
-            {isLogin ? 'Register' : 'Login'}
-          </button>
-        </p>
-      </div>
-    </div>
-  );
+    // 4. සාර්ථක වුණොත් දත්ත එවීම
+    res.status(200).json({ 
+      message: "Login successful",
+      username: user.username, 
+      apiKey: user.apiKey,
+      requestsRemaining: user.requestsRemaining
+    });
+
+  } catch (error) {
+    // 5. Error එකක් ආවොත් Vercel Logs වලට ඇත්ත හේතුව පෙන්නන්න
+    console.error("LOGIN_ERROR:", error);
+    
+    res.status(500).json({ 
+      error: "Server error. Please try again later.",
+      details: error.message // මේකෙන් ඇත්ත error එක (උදා: DB timeout) Frontend එකට පේන්න ලැබෙයි
+    });
+  }
 }
