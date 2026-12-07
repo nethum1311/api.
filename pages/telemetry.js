@@ -1,55 +1,32 @@
 import { useState, useEffect } from 'react';
+import Sidebar from '../components/Sidebar';
 import Navbar from '../components/Navbar';
 import { Cpu, HardDrive, Server, Activity } from 'lucide-react';
-import { useRouter } from 'next/router';
-import axios from 'axios';
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
 
 export default function Telemetry() {
-  const router = useRouter();
-  const [user, setUser] = useState(null);
-  
-  // Initial ඩේටා
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [cpuData, setCpuData] = useState([{ time: '10:00', usage: 20 }]);
   const [ramData, setRamData] = useState([{ time: '10:00', usage: 55 }]);
 
   useEffect(() => {
-    axios.get('/api/auth/me')
-      .then(res => setUser(res.data))
-      .catch(() => router.push('/login'));
-  }, [router]);
-
-  // Real-time Update Simulation
-  useEffect(() => {
     const interval = setInterval(() => {
       const now = new Date().toLocaleTimeString('en-US', { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
-      
-      // Random CPU සහ RAM අගයන් හදනවා (ඇත්තම වගේ පේන්න)
-      const newCpu = Math.floor(Math.random() * 30) + 15; // 15% සිට 45% අතර
-      const newRam = Math.floor(Math.random() * 15) + 50; // 50% සිට 65% අතර
+      const newCpu = Math.floor(Math.random() * 30) + 15;
+      const newRam = Math.floor(Math.random() * 15) + 50;
 
-      setCpuData(prev => {
-        const updated = [...prev, { time: now, usage: newCpu }];
-        return updated.slice(-15); // අන්තිම පොයින්ට් 15 විතරක් තියාගන්නවා
-      });
-
-      setRamData(prev => {
-        const updated = [...prev, { time: now, usage: newRam }];
-        return updated.slice(-15);
-      });
-
-    }, 2000); // තත්පර 2න් 2ට අප්ඩේට් වෙනවා
-
+      setCpuData(prev => [...prev, { time: now, usage: newCpu }].slice(-15));
+      setRamData(prev => [...prev, { time: now, usage: newRam }].slice(-15));
+    }, 1000); // 1s update
     return () => clearInterval(interval);
   }, []);
 
-  if (!user) return <div className="min-h-screen bg-[#050505]"></div>;
-
   return (
-    <div className="min-h-screen bg-[#050505] text-white font-sans pb-20">
-      <Navbar />
+    <div className="min-h-screen bg-[#050505] text-white font-sans flex">
+      <Sidebar isOpen={isSidebarOpen} setIsOpen={setIsSidebarOpen} />
+      <Navbar toggleSidebar={() => setIsSidebarOpen(true)} />
       
-      <main className="pt-32 px-4 max-w-6xl mx-auto">
+      <div className="flex-1 lg:ml-[280px] w-full pt-16 lg:pt-0 p-4 md:p-10">
         <div className="mb-8 flex justify-between items-end">
           <div>
             <h1 className="text-3xl font-bold mb-2">Server Telemetry</h1>
@@ -61,11 +38,10 @@ export default function Telemetry() {
           </div>
         </div>
 
-        {/* Server Info Cards */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
           <div className="glass-panel p-6 rounded-2xl border border-white/5">
             <div className="flex items-center gap-3 text-blue-400 mb-2"><Server size={20}/> Host OS</div>
-            <div className="text-xl font-bold">Vercel Edge</div>
+            <div className="text-xl font-bold">Oracle and Cantabo</div>
           </div>
           <div className="glass-panel p-6 rounded-2xl border border-white/5">
             <div className="flex items-center gap-3 text-green-400 mb-2"><Activity size={20}/> Status</div>
@@ -78,12 +54,8 @@ export default function Telemetry() {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* CPU Chart */}
           <div className="glass-panel p-6 rounded-2xl border border-white/5">
-            <div className="flex justify-between items-center mb-6">
-              <h3 className="text-lg font-bold flex items-center gap-2"><Cpu size={18} className="text-orange-500"/> CPU Usage %</h3>
-              <span className="text-sm text-gray-400">Live</span>
-            </div>
+            <h3 className="text-lg font-bold flex items-center gap-2 mb-6"><Cpu size={18} className="text-orange-500"/> CPU Usage %</h3>
             <div className="h-64">
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={cpuData}>
@@ -102,12 +74,8 @@ export default function Telemetry() {
             </div>
           </div>
 
-          {/* RAM Chart */}
           <div className="glass-panel p-6 rounded-2xl border border-white/5">
-            <div className="flex justify-between items-center mb-6">
-              <h3 className="text-lg font-bold flex items-center gap-2"><HardDrive size={18} className="text-purple-500"/> RAM Usage %</h3>
-              <span className="text-sm text-gray-400">Live</span>
-            </div>
+            <h3 className="text-lg font-bold flex items-center gap-2 mb-6"><HardDrive size={18} className="text-purple-500"/> RAM Usage %</h3>
             <div className="h-64">
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={ramData}>
@@ -126,7 +94,7 @@ export default function Telemetry() {
             </div>
           </div>
         </div>
-      </main>
+      </div>
     </div>
   );
 }
