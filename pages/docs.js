@@ -13,6 +13,20 @@ const apiEndpoints = [
   { site: 'sinhalasub', type: 'episode', name: 'SinhalaSub Episode Info', path: '/sinhalasub/episode', params: [{ name: 'url', defaultValue: 'https://sinhalasub.lk/episodes/game-of-thrones-s08e01/' }] },
   { site: 'sinhalasub', type: 'dl', name: 'SinhalaSub Download Link', path: '/sinhalasub/dl', params: [{ name: 'url', defaultValue: 'https://sinhalasub.lk/links/dblodnfudz/' }] },
   
+  // CineSubz
+  { site: 'cinesubz', type: 'search', name: 'CineSubz Search', path: '/cinesubz/search', params: [{ name: 'q', defaultValue: 'spider' }, { name: 'query', defaultValue: 'spider' }] },
+  { site: 'cinesubz', type: 'movie', name: 'CineSubz Movie Info', path: '/cinesubz/movie', params: [{ name: 'url', defaultValue: 'https://cinesubz.lk/movies/spider-man-brand-new-day-2026-sinhala-subtitles/' }] },
+  { site: 'cinesubz', type: 'tvshow', name: 'CineSubz TV Show Info', path: '/cinesubz/tvshow', params: [{ name: 'url', defaultValue: 'https://cinesubz.lk/tvshows/game-of-thrones-2011-sinhala-subtitles/' }] },
+  { site: 'cinesubz', type: 'episode', name: 'CineSubz Episode Info', path: '/cinesubz/episode', params: [{ name: 'url', defaultValue: 'https://cinesubz.lk/episodes/game-of-thrones-s01-e01/' }] },
+  { site: 'cinesubz', type: 'dl', name: 'CineSubz Download Links', path: '/cinesubz/dl', params: [{ name: 'url', defaultValue: 'https://cinesubz.lk/zt-links/okeb01c4os/' }] },
+
+  // CineVibes (අලුතෙන් එකතු කළා)
+  { site: 'cinevibes', type: 'search', name: 'CineVibes Search', path: '/cinevibes/search', params: [{ name: 'q', defaultValue: 'microstar' }, { name: 'query', defaultValue: 'microstar' }, { name: 'type', defaultValue: 'all' }, { name: 'limit', defaultValue: '10' }] },
+  { site: 'cinevibes', type: 'info', name: 'CineVibes Info', path: '/cinevibes/info', params: [{ name: 'url', defaultValue: 'https://cinevibes.lk/movie/microstar-2026' }] },
+  { site: 'cinevibes', type: 'tvshow', name: 'CineVibes TV Show', path: '/cinevibes/tvshow', params: [{ name: 'url', defaultValue: 'https://cinevibes.lk/tv-show/the-legend-of-korra-2012' }] },
+  { site: 'cinevibes', type: 'episode', name: 'CineVibes Episode', path: '/cinevibes/episode', params: [{ name: 'url', defaultValue: 'https://cinevibes.lk/episode/the-legend-of-korra-2012/1x1' }] },
+  { site: 'cinevibes', type: 'dl', name: 'CineVibes Download', path: '/cinevibes/dl', params: [{ name: 'url', defaultValue: 'https://cinevibes.lk/movie/microstar-2026' }, { name: 'cf_token', defaultValue: '' }] },
+
   // SinhalaCartoons
   { site: 'sinhalacartoons', type: 'search', name: 'SinhalaCartoons Search', path: '/sinhalacartoons/search', params: [{ name: 'query', defaultValue: 'ben' }, { name: 'q', defaultValue: 'ben' }, { name: 'page', defaultValue: '1' }] },
   { site: 'sinhalacartoons', type: 'info', name: 'SinhalaCartoons Info', path: '/sinhalacartoons/info', params: [{ name: 'url', defaultValue: 'https://sinhalacartoons.com/the-bad-guys-2-sinhala-dubbed/' }] },
@@ -32,7 +46,7 @@ const apiEndpoints = [
 
 export default function Docs() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-  const { user } = useAuth(); 
+  const { user, mutate } = useAuth(); // mutate එක ගත්තා
   
   const [selectedApi, setSelectedApi] = useState(null);
   const [inputValues, setInputValues] = useState({});
@@ -58,6 +72,11 @@ export default function Docs() {
       const queryParams = new URLSearchParams({ ...inputValues, api_key: user.apiKey }).toString();
       const res = await axios.get(`/api/proxy${selectedApi.path}?${queryParams}`);
       setResponse(res.data);
+      
+      // රික්වෙස්ට් එක සාර්ථක වුණාම කොයින් අඩු කරලා ලයිව් අප්ඩේට් කරනවා
+      if (!res.data.error) {
+        mutate(); 
+      }
     } catch (error) {
       setResponse(error.response?.data || { error: "Request failed" });
     }
@@ -76,23 +95,33 @@ export default function Docs() {
 
       <div className="flex-1 lg:ml-[280px] w-full pt-16 lg:pt-0">
         <main className="p-4 md:p-10 max-w-6xl mx-auto">
-          <div className="mb-8">
-            <h1 className="text-3xl font-bold mb-2">API Directory</h1>
-            <p className="text-gray-400 text-sm mb-6">Select an endpoint to test live. ({filteredEndpoints.length} routes)</p>
-            
-            <div className="relative max-w-md">
-              <Search className="absolute left-4 top-3.5 text-gray-500" size={20} />
-              <input 
-                type="text"
-                placeholder="Search API..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full bg-[#0f0f11] border border-gray-800 rounded-xl py-3 pl-12 pr-4 text-white focus:border-red-500 outline-none transition-colors"
-              />
+          <div className="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div>
+              <h1 className="text-3xl font-bold mb-2">API Directory</h1>
+              <p className="text-gray-400 text-sm">Select an endpoint to test live. ({filteredEndpoints.length} routes)</p>
             </div>
+            
+            {/* ලයිව් කොයින් කවුන්ටර් එක */}
+            {user && (
+              <div className="bg-red-500/10 border border-red-500/20 px-4 py-2 rounded-xl flex items-center gap-2">
+                <span className="text-red-500 font-bold">{user.requestsRemaining}</span>
+                <span className="text-xs text-gray-400">Requests Left</span>
+              </div>
+            )}
+          </div>
+          
+          <div className="relative max-w-md mb-8">
+            <Search className="absolute left-4 top-3.5 text-gray-500" size={20} />
+            <input 
+              type="text"
+              placeholder="Search API..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="w-full bg-[#0f0f11] border border-gray-800 rounded-xl py-3 pl-12 pr-4 text-white focus:border-red-500 outline-none transition-colors"
+            />
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {filteredEndpoints.map((api, i) => (
               <div key={i} className="glass-panel p-6 rounded-2xl flex flex-col hover:border-red-500/30 transition-colors">
                 <div className="flex justify-between items-center mb-4">
@@ -100,7 +129,7 @@ export default function Docs() {
                   <span className="bg-red-500/10 text-red-400 text-[10px] font-bold px-2 py-1 rounded border border-red-500/20">GET</span>
                 </div>
                 <h3 className="text-lg font-bold mb-1">{api.name}</h3>
-                <p className="text-xs text-gray-500 font-mono mb-4 flex-1">{api.path}</p>
+                <p className="text-xs text-gray-500 font-mono mb-4 flex-1 break-all">{api.path}</p>
                 
                 <button onClick={() => handleTryLive(api)} className="w-full bg-red-600 hover:bg-red-500 text-white text-sm font-bold py-2.5 rounded-lg flex items-center justify-center gap-2 transition-all btn-press">
                   <Play size={14} /> Try Live
