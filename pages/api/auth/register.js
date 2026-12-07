@@ -4,9 +4,9 @@ import crypto from 'crypto';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).end();
-  const { username, password, refCode } = req.body;
+  const { username, email, password, refCode } = req.body;
 
-  if (!username || !password) return res.status(400).json({ error: "Required" });
+  if (!username || !password || !email) return res.status(400).json({ error: "Required fields missing" });
 
   try {
     const client = await clientPromise;
@@ -20,12 +20,18 @@ export default async function handler(req, res) {
     if (refCode) {
       await db.collection("users").updateOne(
         { username: refCode }, 
-        { $inc: { requestsRemaining: 20 } } // මෙතන 20 කළා
+        { $inc: { requestsRemaining: 20 } } 
       );
     }
 
     await db.collection("users").insertOne({
-      username, password: hashedPassword, apiKey, requestsRemaining: 150, referredBy: refCode || null, createdAt: new Date()
+      username, 
+      email, 
+      password: hashedPassword, 
+      apiKey, 
+      requestsRemaining: 150, 
+      referredBy: refCode || null, 
+      createdAt: new Date()
     });
     res.status(201).json({ message: "Success", apiKey });
   } catch (error) {
