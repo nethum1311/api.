@@ -43,8 +43,8 @@ const apiEndpoints = [
   { site: 'api/yt', type: 'search', name: 'YouTube Search', path: '/api/yt/search', params: [{ name: 'q', defaultValue: 'sinhala song' }, { name: 'limit', defaultValue: '10' }] },
   { site: 'api', type: 'ytmp3', name: 'YouTube MP3', path: '/api/ytmp3', params: [{ name: 'url', defaultValue: 'https://youtu.be/q3QcfUL3O2c' }] },
   
-  // YouTube MP4
-  { site: 'api/download/ytmp4', type: 'dl', name: 'Youtube Mp4 Download', path: '/api/download/ytmp4/dl', params: [{ name: 'url', defaultValue: 'https://youtu.be/rQ56DAQRhNs' }, { name: 'quality', defaultValue: '480p' }] },
+  // YouTube MP4 (Default 240p දැම්මා)
+  { site: 'api/download/ytmp4', type: 'dl', name: 'Youtube Mp4 Download', path: '/api/download/ytmp4/dl', params: [{ name: 'url', defaultValue: 'https://youtu.be/rQ56DAQRhNs' }, { name: 'quality', defaultValue: '240p' }] },
 ];
 
 export default function Docs() {
@@ -85,7 +85,7 @@ export default function Docs() {
         mutate(); 
       }
     } catch (error) {
-      setResponse(error.response?.data || { error: "Request failed" });
+      setResponse(error.response?.data || { error: "Request failed", details: "Check API endpoint or parameters." });
     }
     setLoading(false);
   };
@@ -167,13 +167,13 @@ export default function Docs() {
 
       {/* API PLAYGROUND MODAL */}
       {selectedApi && (
-        <div className="fixed inset-0 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 z-[100]">
-          <div className="bg-[#0a0a0c] w-full max-w-4xl rounded-3xl border border-white/10 shadow-[0_0_50px_rgba(220,38,38,0.15)] flex flex-col max-h-[95vh] overflow-hidden relative">
+        <div className="fixed inset-0 bg-black/80 backdrop-blur-md flex items-center justify-center p-2 md:p-4 z-[100]">
+          <div className="bg-[#0a0a0c] w-full max-w-5xl rounded-3xl border border-white/10 shadow-[0_0_50px_rgba(220,38,38,0.15)] flex flex-col h-[90vh] md:h-[85vh] overflow-hidden relative">
             
             <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-red-500 to-transparent"></div>
 
             {/* Header */}
-            <div className="px-6 py-4 flex items-center justify-between border-b border-white/5 bg-[#0f0f11]/50">
+            <div className="px-6 py-4 flex items-center justify-between border-b border-white/5 bg-[#0f0f11]/50 shrink-0">
               <div className="flex items-center gap-3">
                 <div className="bg-red-500/20 p-2 rounded-lg"><Code size={18} className="text-red-500"/></div>
                 <div>
@@ -185,15 +185,15 @@ export default function Docs() {
             </div>
             
             {/* Modal Body */}
-            <div className="flex flex-col md:flex-row flex-1 overflow-y-auto md:overflow-hidden h-full">
+            <div className="flex flex-col md:flex-row flex-1 overflow-hidden">
               
-              {/* Left Side: Inputs (හැමතිස්සෙම පේනවා) */}
-              <div className="w-full md:w-1/2 p-6 flex flex-col border-b md:border-b-0 md:border-r border-white/5">
-                <div className="flex-1 overflow-y-auto custom-scrollbar pr-2">
+              {/* Left Side: Inputs (Scrolling එක වෙනම) */}
+              <div className="w-full md:w-[45%] flex flex-col border-b md:border-b-0 md:border-r border-white/5 bg-[#0f0f11]/30 h-[50vh] md:h-auto overflow-hidden">
+                <div className="flex-1 overflow-y-auto custom-scrollbar p-6">
                   {/* URL Box */}
                   <div className="mb-6">
                     <label className="block text-xs font-bold text-gray-400 mb-2">REQUEST URL</label>
-                    <div className="bg-black/60 border border-gray-800 rounded-xl p-3 flex flex-col gap-3">
+                    <div className="bg-black/60 border border-gray-800 rounded-xl p-3 flex flex-col gap-3 group hover:border-red-500/30 transition-colors">
                       <code className="text-cyan-400 text-[11px] break-all font-mono leading-relaxed">
                         {getLiveUrl() || "Please login to generate URL"}
                       </code>
@@ -221,7 +221,7 @@ export default function Docs() {
                   </div>
 
                   {/* API Key */}
-                  <div className="mb-6">
+                  <div className="mb-2">
                     <label className="block text-xs font-bold text-gray-400 mb-2">API KEY (AUTO)</label>
                     <div className="relative">
                       <input type="text" readOnly value={user ? user.apiKey : "Please login"} 
@@ -231,8 +231,8 @@ export default function Docs() {
                   </div>
                 </div>
 
-                {/* Action Button (මෙතන තමයි අර මිසින් වෙච්ච එක තියෙන්නේ) */}
-                <div className="pt-4 mt-auto">
+                {/* Send Button (හැමතිස්සෙම පහළින්ම) */}
+                <div className="p-6 pt-0 mt-auto shrink-0">
                   <button onClick={sendRequest} disabled={loading || !user} 
                     className="w-full bg-gradient-to-r from-red-700 to-red-500 hover:from-red-600 hover:to-red-400 text-white font-bold py-3.5 rounded-xl flex items-center justify-center gap-2 transition-all btn-press shadow-[0_0_20px_rgba(220,38,38,0.3)] disabled:opacity-50">
                     {loading ? <Loader2 className="animate-spin" size={20} /> : <Play size={20} />} Send Request
@@ -240,71 +240,85 @@ export default function Docs() {
                 </div>
               </div>
 
-              {/* Right Side: Code & Response */}
-              <div className="w-full md:w-1/2 p-6 bg-[#050505] flex flex-col h-[400px] md:h-auto">
+              {/* Right Side: Code & Response (Scrolling එක වෙනම) */}
+              <div className="w-full md:w-[55%] flex flex-col bg-[#050505] h-[50vh] md:h-auto overflow-hidden">
                 
-                {/* Tabs */}
-                <div className="flex gap-2 mb-4 bg-[#0f0f11] p-1 rounded-xl border border-white/5 shrink-0">
-                  <button onClick={() => setActiveTab('response')} className={`flex-1 flex items-center justify-center gap-2 py-2 text-xs font-bold rounded-lg transition-colors ${activeTab === 'response' ? 'bg-red-500/20 text-red-400' : 'text-gray-500 hover:text-gray-300'}`}>
-                    <FileJson size={14} /> Response
-                  </button>
-                  <button onClick={() => setActiveTab('curl')} className={`flex-1 flex items-center justify-center gap-2 py-2 text-xs font-bold rounded-lg transition-colors ${activeTab === 'curl' ? 'bg-red-500/20 text-red-400' : 'text-gray-500 hover:text-gray-300'}`}>
-                    <Terminal size={14} /> cURL
-                  </button>
-                  <button onClick={() => setActiveTab('fetch')} className={`flex-1 flex items-center justify-center gap-2 py-2 text-xs font-bold rounded-lg transition-colors ${activeTab === 'fetch' ? 'bg-red-500/20 text-red-400' : 'text-gray-500 hover:text-gray-300'}`}>
-                    <Code size={14} /> fetch
-                  </button>
-                </div>
-
-                {/* Content Area */}
-                <div className="flex-1 relative rounded-xl border border-white/5 bg-black/50 overflow-hidden">
-                  
-                  {activeTab !== 'response' && (
-                    <button onClick={() => handleCopy(activeTab === 'curl' ? getCurl() : getFetch(), activeTab)} className="absolute top-3 right-3 bg-white/10 hover:bg-white/20 text-white p-2 rounded-lg btn-press z-10 backdrop-blur-md">
-                      {copiedType === activeTab ? <CheckCircle2 size={16} className="text-green-500"/> : <Copy size={16} />}
+                {/* Tabs (ස්ථිරව උඩින්) */}
+                <div className="p-4 pb-0 shrink-0">
+                  <div className="flex gap-2 bg-[#0f0f11] p-1 rounded-xl border border-white/5">
+                    <button onClick={() => setActiveTab('response')} className={`flex-1 flex items-center justify-center gap-2 py-2 text-xs font-bold rounded-lg transition-colors ${activeTab === 'response' ? 'bg-red-500/20 text-red-400' : 'text-gray-500 hover:text-gray-300'}`}>
+                      <FileJson size={14} /> Response
                     </button>
-                  )}
-
-                  {activeTab === 'response' && (
-                    <div className="absolute inset-0 overflow-auto custom-scrollbar p-4">
-                      {loading ? (
-                        <div className="flex flex-col items-center justify-center h-full text-gray-500">
-                          <Loader2 className="animate-spin mb-4" size={32} />
-                          <p className="text-sm">Sending request...</p>
-                        </div>
-                      ) : response ? (
-                        <>
-                          {response.error && <div className="bg-red-500/10 border border-red-500/20 text-red-400 p-3 rounded-lg text-sm mb-4">{response.error}</div>}
-                          <pre className="text-green-400 text-xs font-mono leading-relaxed">
-                            {JSON.stringify(response, null, 2)}
-                          </pre>
-                        </>
-                      ) : (
-                        <div className="flex flex-col items-center justify-center h-full text-gray-600">
-                          <Terminal size={48} className="mb-4 opacity-20" />
-                          <p className="text-sm">Click "Send Request" to see the output</p>
-                        </div>
-                      )}
-                    </div>
-                  )}
-
-                  {activeTab === 'curl' && (
-                    <div className="absolute inset-0 overflow-auto custom-scrollbar p-4">
-                      <pre className="text-cyan-400 text-xs font-mono leading-relaxed whitespace-pre-wrap">
-                        {getCurl()}
-                      </pre>
-                    </div>
-                  )}
-
-                  {activeTab === 'fetch' && (
-                    <div className="absolute inset-0 overflow-auto custom-scrollbar p-4">
-                      <pre className="text-yellow-400 text-xs font-mono leading-relaxed whitespace-pre-wrap">
-                        {getFetch()}
-                      </pre>
-                    </div>
-                  )}
-
+                    <button onClick={() => setActiveTab('curl')} className={`flex-1 flex items-center justify-center gap-2 py-2 text-xs font-bold rounded-lg transition-colors ${activeTab === 'curl' ? 'bg-red-500/20 text-red-400' : 'text-gray-500 hover:text-gray-300'}`}>
+                      <Terminal size={14} /> cURL
+                    </button>
+                    <button onClick={() => setActiveTab('fetch')} className={`flex-1 flex items-center justify-center gap-2 py-2 text-xs font-bold rounded-lg transition-colors ${activeTab === 'fetch' ? 'bg-red-500/20 text-red-400' : 'text-gray-500 hover:text-gray-300'}`}>
+                      <Code size={14} /> fetch
+                    </button>
+                  </div>
                 </div>
+
+                {/* Content Area (ලස්සන IDE Look එක) */}
+                <div className="flex-1 p-4 relative overflow-hidden">
+                  <div className="w-full h-full relative rounded-2xl border border-white/10 bg-[#0a0a0c] shadow-inner overflow-hidden flex flex-col">
+                    
+                    {/* Editor Header */}
+                    <div className="flex justify-between items-center px-4 py-2 bg-white/5 border-b border-white/5">
+                      <div className="flex gap-1.5">
+                        <div className="w-2.5 h-2.5 rounded-full bg-red-500/50"></div>
+                        <div className="w-2.5 h-2.5 rounded-full bg-yellow-500/50"></div>
+                        <div className="w-2.5 h-2.5 rounded-full bg-green-500/50"></div>
+                      </div>
+                      <span className="text-[10px] text-gray-500 font-mono">
+                        {activeTab === 'response' ? 'output.json' : activeTab === 'curl' ? 'request.sh' : 'script.js'}
+                      </span>
+                      <button onClick={() => handleCopy(activeTab === 'response' ? JSON.stringify(response, null, 2) : activeTab === 'curl' ? getCurl() : getFetch(), activeTab)} className="text-gray-400 hover:text-white transition-colors btn-press">
+                        {copiedType === activeTab ? <CheckCircle2 size={14} className="text-green-500"/> : <Copy size={14} />}
+                      </button>
+                    </div>
+
+                    {/* Editor Body */}
+                    <div className="flex-1 overflow-auto custom-scrollbar p-4">
+                      
+                      {activeTab === 'response' && (
+                        <>
+                          {loading ? (
+                            <div className="flex flex-col items-center justify-center h-full text-gray-500">
+                              <Loader2 className="animate-spin mb-4 text-red-500" size={32} />
+                              <p className="text-sm font-mono">Sending request...</p>
+                            </div>
+                          ) : response ? (
+                            <>
+                              {response.error && <div className="bg-red-500/10 border border-red-500/20 text-red-400 p-3 rounded-lg text-sm mb-4 font-mono">{response.error}</div>}
+                              <pre className="text-green-400 text-xs font-mono leading-relaxed whitespace-pre-wrap break-all">
+                                {JSON.stringify(response, null, 2)}
+                              </pre>
+                            </>
+                          ) : (
+                            <div className="flex flex-col items-center justify-center h-full text-gray-600">
+                              <Terminal size={40} className="mb-3 opacity-20" />
+                              <p className="text-xs font-mono">Click "Send Request"</p>
+                            </div>
+                          )}
+                        </>
+                      )}
+
+                      {activeTab === 'curl' && (
+                        <pre className="text-cyan-400 text-xs font-mono leading-relaxed whitespace-pre-wrap break-all">
+                          {getCurl()}
+                        </pre>
+                      )}
+
+                      {activeTab === 'fetch' && (
+                        <pre className="text-yellow-400 text-xs font-mono leading-relaxed whitespace-pre-wrap break-all">
+                          {getFetch()}
+                        </pre>
+                      )}
+
+                    </div>
+                  </div>
+                </div>
+                
               </div>
 
             </div>
