@@ -1,10 +1,33 @@
 import clientPromise from '../../../lib/db';
 import bcrypt from 'bcryptjs';
 import { serialize } from 'cookie';
+import axios from 'axios';
+import { TURNSTILE_SECRET_KEY } from '../../../config';
+
+async function verifyTurnstile(token) {
+  try {
+    const res = await axios.post(
+      'https://challenges.cloudflare.com/turnstile/v0/siteverify',
+      new URLSearchParams({
+        secret: TURNSTILE_SECRET_KEY,
+        response: token,
+      }).toString(),
+      { headers: { 'Content-Type': 'application/x-www-form-urlencoded' } }
+    );
+    return res.data.success;
+  } catch (error) {
+    return false;
+  }
+}
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).end();
-  const { username, password } = req.body;
+  const { username, password, turnstileToken } = req.body;
+
+  // 1. Cloudflare Token එක චෙක් කිරීම
+  if (!turnstileToken) return res.status(400).json({ error: "Security verification missing." });
+  const isHuman = await verifyTurnstile(turnstileToken);
+  if (!isHuman) return res.status(400).json({ error: "Security verification failed. Please try again." });
 
   try {
     const client = await clientPromise;
@@ -16,13 +39,12 @@ export default async function handler(req, res) {
     const validPassword = await bcrypt.compare(password, user.password);
     if (!validPassword) return res.status(400).json({ error: "Invalid password" });
 
-    // Cookie එක හදනවා
     const cookie = serialize('shaggy_token', user.apiKey, {
       path: '/',
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax', // lax දැම්මම ලේසියෙන් වැඩ කරනවා
-      maxAge: 60 * 60 * 24 * 7 // දවස් 7ක්
+      sameSite: 'lax',
+      maxAge: 60 * 60 * 24 * 7 // දවස් 7
     });
 
     res.setHeader('Set-Cookie', cookie);
