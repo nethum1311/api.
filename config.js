@@ -10,6 +10,10 @@ export const SUPUN_API_KEY = "supun_0344078cb9bed2555be2c5b6786d67d2";
 export const TURNSTILE_SITE_KEY = "0x4AAAAAAFk2bJ0s5d_J2NO7"; 
 export const TURNSTILE_SECRET_KEY = "0x4AAAAAAFk2bIsZD9LuGnEfRhfT-2mZKa0";
 
+
+// Email Setup
+export const RESEND_API_KEY = "re_R7vDS6Np_En7KGcuQHzCFiXdoSkedFRxk"; // Resend එකෙන් ගන්න
+export const EMAIL_FROM = "SHAGGY API <email.shaggytech.online>"; // ඩොමේන් එක verify කරාම වෙනස් කරන්න
 export const SITE_NAME = "SHAGGY API";
 export const SITE_DOMAIN = "api.shaggytech.online";
 export const SITE_OWNER = "Nethum";
