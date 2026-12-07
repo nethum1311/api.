@@ -25,8 +25,8 @@ export default function Login() {
         alert(`Registration successful!\nYour API Key: ${res.data.apiKey}`);
         setIsLogin(true);
       } else {
-        // ලොග් වුණාම ඩෑෂ්බෝඩ් එකට යවනවා
-        router.push('/dashboard');
+        // ලොග් වුණාම Force Reload කරනවා එතකොට කුකී එක අල්ලගන්න පුළුවන්
+        window.location.href = '/dashboard';
       }
     } catch (err) {
       setError(err.response?.data?.error || 'Something went wrong');
