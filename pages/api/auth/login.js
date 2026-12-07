@@ -16,13 +16,13 @@ export default async function handler(req, res) {
     const validPassword = await bcrypt.compare(password, user.password);
     if (!validPassword) return res.status(400).json({ error: "Invalid password" });
 
-    // සෙෂන් එක කුකී එකක් විදියට සේව් කරනවා (LocalStorage එකේ නෙවෙයි)
+    // Cookie එක හදනවා
     const cookie = serialize('shaggy_token', user.apiKey, {
       path: '/',
-      httpOnly: true, // JavaScript වලින් කියවන්න බෑ (Security)
+      httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
-      sameSite: 'strict',
-      maxAge: 60 * 60 * 24 * 7 // දවස් 7ක් වලංගුයි
+      sameSite: 'lax', // lax දැම්මම ලේසියෙන් වැඩ කරනවා
+      maxAge: 60 * 60 * 24 * 7 // දවස් 7ක්
     });
 
     res.setHeader('Set-Cookie', cookie);
