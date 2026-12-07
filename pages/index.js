@@ -5,12 +5,13 @@ import { Box, Activity, ShieldCheck, Zap, ArrowRight, MessageSquare } from 'luci
 import Link from 'next/link';
 import useSWR from 'swr';
 import axios from 'axios';
+import { useAuth } from '../context/AuthContext';
 
 const fetcher = (url) => axios.get(url).then(res => res.data);
 
 export default function Home() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-  // SWR පාවිච්චි කරලා තත්පර 1න් 1ට අප්ඩේට් වෙන්න හදනවා
+  const { user } = useAuth();
   const { data: stats } = useSWR('/api/stats', fetcher, { refreshInterval: 1000 });
 
   return (
@@ -21,12 +22,12 @@ export default function Home() {
       <div className="flex-1 lg:ml-[280px] w-full pt-16 lg:pt-0">
         <main className="p-4 md:p-10 max-w-5xl mx-auto">
           
-          <div className="mb-12 text-center md:text-left">
+          <div className="mb-12 text-center md:text-left pt-10">
             <h1 className="text-5xl md:text-6xl font-extrabold tracking-tight mb-6 leading-tight">
               One Key.<br/>
               Every API <span className="text-transparent bg-clip-text bg-gradient-to-r from-red-500 to-red-800">You Need.</span>
             </h1>
-            <p className="text-gray-400 text-lg max-w-2xl mb-8">
+            <p className="text-gray-400 text-lg max-w-2xl mb-8 mx-auto md:mx-0">
               High-performance media, AI, search and utility APIs for developers.
             </p>
             <div className="flex flex-wrap gap-4 justify-center md:justify-start">
@@ -42,10 +43,10 @@ export default function Home() {
           {/* Live Stats Grid */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-16">
             {[
-              { icon: Box, val: '274+', label: 'API Endpoints', sub: 'Across 11 categories' },
+              { icon: Box, val: '25+', label: 'API Endpoints', sub: 'Movies, Search & Downloads' }, // ගාන 25+ කළා
               { icon: Activity, val: stats ? stats.requests : '...', label: 'Total Calls', sub: 'Platform-wide usage' },
-              { icon: ShieldCheck, val: stats ? stats.uptime : '...', label: 'Uptime', sub: 'Enterprise reliability' },
-              { icon: Zap, val: stats ? stats.freeReqs : '...', label: 'Free Requests', sub: 'For every new user' },
+              { icon: ShieldCheck, val: '99.9%', label: 'Uptime', sub: 'Enterprise reliability' },
+              { icon: Zap, val: user ? user.requestsRemaining : '150', label: 'Your Requests', sub: 'Remaining balance' },
             ].map((stat, i) => (
               <div key={i} className="glass-panel p-5 rounded-2xl">
                 <stat.icon className="text-red-500 mb-4" size={24} />
