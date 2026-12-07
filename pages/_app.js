@@ -1,34 +1,33 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
+import { SessionProvider } from "next-auth/react";
 import '../styles/globals.css';
 
 function LoadingScreen({ progress }) {
   return (
     <div className="fixed inset-0 bg-[#050505] z-[9999] flex flex-col items-center justify-center">
-      <div className="relative w-40 h-40 flex items-center justify-center">
-        {/* ලස්සන කවාකාර Animation එක */}
-        <div className="absolute inset-0 rounded-full border-t-2 border-blue-500 animate-spin"></div>
-        <div className="absolute inset-2 rounded-full border-r-2 border-purple-500 animate-spin direction-reverse"></div>
-        <div className="absolute inset-4 rounded-full border-b-2 border-cyan-400 animate-spin"></div>
-        <div className="text-white font-bold text-2xl z-10">SA</div>
+      <div className="relative flex items-center justify-center mb-8">
+        <div className="absolute inset-0 rounded-full border-t-2 border-red-500 animate-spin scale-150"></div>
+        <img src="https://tmpfiles.org/dl/w0ABzW8qYjlu/img-20261207-wa0000.jpg" alt="Shaggy API" className="w-24 h-24 rounded-2xl shadow-[0_0_30px_rgba(239,68,68,0.5)] z-10" />
       </div>
-      <h2 className="text-white text-xl font-bold mt-8 tracking-widest text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-500">
-        SHAGGY API
-      </h2>
-      <p className="text-gray-500 text-sm mt-2 font-mono">api.shaggytech.online</p>
       
-      <div className="w-64 h-1 bg-gray-800 rounded-full mt-6 overflow-hidden">
-        <div className="h-full bg-gradient-to-r from-blue-500 to-purple-500 transition-all duration-300" style={{ width: `${progress}%` }}></div>
+      <h2 className="text-white text-2xl font-black tracking-widest mt-4">
+        SHAGGY <span className="text-red-500">API</span>
+      </h2>
+      <p className="text-gray-500 text-xs mt-2 font-mono">api.shaggytech.online</p>
+      
+      <div className="w-64 h-1.5 bg-gray-900 rounded-full mt-8 overflow-hidden border border-gray-800">
+        <div className="h-full bg-gradient-to-r from-red-700 to-red-500 transition-all duration-300" style={{ width: `${progress}%` }}></div>
       </div>
-      <div className="flex justify-between w-64 mt-2 text-xs text-gray-400 font-mono">
-        <span>Loading endpoints</span>
+      <div className="flex justify-between w-64 mt-2 text-[10px] text-gray-500 font-mono">
+        <span>Initializing Systems...</span>
         <span>{progress}%</span>
       </div>
     </div>
   );
 }
 
-export default function App({ Component, pageProps }) {
+function MyApp({ Component, pageProps: { session, ...pageProps } }) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -36,13 +35,13 @@ export default function App({ Component, pageProps }) {
   useEffect(() => {
     const handleStart = () => {
       setLoading(true);
-      setProgress(25);
-      setTimeout(() => setProgress(50), 200);
-      setTimeout(() => setProgress(75), 500);
+      setProgress(20);
+      setTimeout(() => setProgress(60), 300);
+      setTimeout(() => setProgress(85), 800);
     };
     const handleComplete = () => {
       setProgress(100);
-      setTimeout(() => setLoading(false), 300);
+      setTimeout(() => setLoading(false), 400);
     };
 
     router.events.on('routeChangeStart', handleStart);
@@ -57,9 +56,11 @@ export default function App({ Component, pageProps }) {
   }, [router]);
 
   return (
-    <>
+    <SessionProvider session={session}>
       {loading && <LoadingScreen progress={progress} />}
       <Component {...pageProps} />
-    </>
+    </SessionProvider>
   );
 }
+
+export default MyApp;
