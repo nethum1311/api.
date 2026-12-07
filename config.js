@@ -5,6 +5,8 @@ export const MONGODB_URI = "mongodb+srv://nethumyt66_db_user:VLi37IJTsxqs4YA6@cl
 // (අලුත් Key එකක් ගත්තට පස්සේ මේකට ඒක දාන්න)
 export const FRIEND_API_URL = "https://api.laksidu.site";
 export const FRIEND_API_KEY = "lakiya_2f3b6c382d1236ad7a08d56331fb679935d51dfc846df2c254093fd1fff9494e";
+export const SUPUN_API_URL = "https://supunofc.site";
+export const SUPUN_API_KEY = "supun_0344078cb9bed2555be2c5b6786d67d2"; 
 
 export const SITE_NAME = "SHAGGY API";
 export const SITE_DOMAIN = "api.shaggytech.online";
