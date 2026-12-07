@@ -24,39 +24,39 @@ export default async function handler(req, res) {
     if (!user) return res.status(401).json({ error: "Invalid API Key" });
     if (user.requestsRemaining <= 0) return res.status(403).json({ error: "Request limit exceeded" });
 
-    // මෙතනදී අපි තීරණය කරනවා මොන සර්වර් එකට යවන්නද කියලා (User ට පේන්නේ නෑ)
     const fullPath = slug.join('/'); 
-    
     let targetUrl = '';
-    let targetApiKey = '';
+    let finalResponseData = null;
 
     if (fullPath.includes('ytmp4')) {
-      // අර Supun ගේ එකට යන්නේ මෙතනින්
+      // Supun API එකට යද්දී 'apikey' පාවිච්චි කරනවා
       targetUrl = `${SUPUN_API_URL}/${fullPath}`;
-      targetApiKey = SUPUN_API_KEY;
+      const queryParams = new URLSearchParams({ ...params, apikey: SUPUN_API_KEY });
+      const response = await axios.get(`${targetUrl}?${queryParams.toString()}`);
+      finalResponseData = response.data;
     } else {
-      // අනිත් හැම එකක්ම යාළුවගේ එකට යනවා
+      // අනිත් හැම එකක්ම Laksidu එකට යද්දී 'api_key' පාවිච්චි කරනවා
       targetUrl = `${FRIEND_API_URL}/${fullPath}`;
-      targetApiKey = FRIEND_API_KEY;
+      const queryParams = new URLSearchParams({ ...params, api_key: FRIEND_API_KEY });
+      const response = await axios.get(`${targetUrl}?${queryParams.toString()}`);
+      finalResponseData = response.data;
     }
-
-    const queryParams = new URLSearchParams({ ...params, api_key: targetApiKey });
-    const response = await axios.get(`${targetUrl}?${queryParams.toString()}`);
     
     await db.collection("users").updateOne({ _id: user._id }, { $inc: { requestsRemaining: -1 } });
     await db.collection("logs").insertOne({ apiKey: api_key, path: fullPath, timestamp: new Date() });
 
-    let finalData = { ...response.data }; 
-    delete finalData.creator; 
-    delete finalData.developer; 
-    delete finalData.powered_by; 
-    delete finalData.credit;
+    // අර අයගේ නම් අයින් කරලා අපේ නම් දානවා
+    let dataToSend = { ...finalResponseData }; 
+    delete dataToSend.creator; 
+    delete dataToSend.developer; 
+    delete dataToSend.powered_by; 
+    delete dataToSend.credit;
 
-    finalData.creator = SITE_NAME;
-    finalData.developer = SITE_OWNER;
-    finalData.website = `https://${SITE_DOMAIN}`;
+    dataToSend.creator = SITE_NAME;
+    dataToSend.developer = SITE_OWNER;
+    dataToSend.website = `https://${SITE_DOMAIN}`;
 
-    res.status(200).json(finalData);
+    res.status(200).json(dataToSend);
   } catch (error) {
     res.status(error.response?.status || 500).json({ error: "Request failed", details: error.message });
   }
