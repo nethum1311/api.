@@ -1,41 +1,33 @@
 import { createContext, useContext, useState, useEffect } from 'react';
 import axios from 'axios';
 import { useRouter } from 'next/router';
+import useSWR from 'swr';
 
 const AuthContext = createContext();
 
+const fetcher = (url) => axios.get(url).then(res => res.data);
+
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true); // මුලින්ම true වෙන්න ඕන
+  // තත්පර 3න් 3ට කුකී එකෙන් අලුත්ම ඩේටා ගන්නවා
+  const { data: user, error, mutate } = useSWR('/api/auth/me', fetcher, {
+    refreshInterval: 3000, 
+    revalidateOnFocus: true,
+  });
+  const [loading, setLoading] = useState(true);
   const router = useRouter();
 
-  const fetchUser = async () => {
-    try {
-      const res = await axios.get('/api/auth/me');
-      setUser(res.data);
-    } catch (error) {
-      setUser(null);
-    } finally {
-      setLoading(false);
-    }
-  };
-
   useEffect(() => {
-    fetchUser();
-  }, []);
+    if (user || error) setLoading(false);
+  }, [user, error]);
 
   const logout = async () => {
-    try {
-      await axios.post('/api/auth/logout');
-    } catch (e) {
-      console.error(e);
-    }
-    setUser(null);
+    await axios.post('/api/auth/logout');
+    mutate(null, false); // ලොග් අවුට් වුණාම ක්ලියර් කරනවා
     router.push('/login');
   };
 
   return (
-    <AuthContext.Provider value={{ user, setUser, loading, logout, fetchUser }}>
+    <AuthContext.Provider value={{ user: user || null, setUser: mutate, loading, logout, mutate }}>
       {children}
     </AuthContext.Provider>
   );
