@@ -57,9 +57,9 @@ export default function Docs() {
   const [loading, setLoading] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   
-  // Modal එකේ State එක
+  // Modal Tabs State
   const [activeTab, setActiveTab] = useState('response'); // 'response', 'curl', 'fetch'
-  const [copiedType, setCopiedType] = useState(null); // 'url', 'curl', 'fetch'
+  const [copiedType, setCopiedType] = useState(null); 
 
   const handleTryLive = (api) => {
     setSelectedApi(api);
@@ -76,7 +76,7 @@ export default function Docs() {
     if (!user) return alert("Please login first.");
     setLoading(true);
     setResponse(null);
-    setActiveTab('response'); // රන් කරාම රෙස්පොන්ස් ටැබ් එකට මාරු වෙනවා
+    setActiveTab('response'); 
     try {
       const queryParams = new URLSearchParams({ ...inputValues, api_key: user.apiKey }).toString();
       const res = await axios.get(`/api/proxy${selectedApi.path}?${queryParams}`);
@@ -124,7 +124,6 @@ export default function Docs() {
 
       <div className="flex-1 lg:ml-[280px] w-full pt-16 lg:pt-0 relative">
         
-        {/* Background Glow */}
         <div className="absolute top-[-10%] left-[-10%] w-[400px] h-[400px] bg-red-600/10 rounded-full blur-[100px] pointer-events-none"></div>
 
         <main className="p-4 md:p-10 max-w-6xl mx-auto relative z-10">
@@ -172,12 +171,11 @@ export default function Docs() {
         </main>
       </div>
 
-      {/* API PLAYGROUND MODAL (New Red/Black Design) */}
+      {/* API PLAYGROUND MODAL */}
       {selectedApi && (
         <div className="fixed inset-0 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 z-[100]">
           <div className="bg-[#0a0a0c] w-full max-w-4xl rounded-3xl border border-white/10 shadow-[0_0_50px_rgba(220,38,38,0.15)] flex flex-col max-h-[95vh] overflow-hidden relative">
             
-            {/* Decorative Top Glow */}
             <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-red-500 to-transparent"></div>
 
             {/* Header */}
@@ -192,10 +190,11 @@ export default function Docs() {
               <button onClick={() => setSelectedApi(null)} className="text-gray-400 hover:text-white bg-white/5 p-2 rounded-xl btn-press transition-colors"><X size={20} /></button>
             </div>
             
-            <div className="flex flex-col md:flex-row flex-1 overflow-hidden">
+            {/* Modal Body */}
+            <div className="flex flex-col md:flex-row flex-1 overflow-hidden h-full">
               
               {/* Left Side: Inputs */}
-              <div className="w-full md:w-1/2 p-6 overflow-y-auto custom-scrollbar border-r border-white/5">
+              <div className="w-full md:w-1/2 p-6 overflow-y-auto custom-scrollbar border-b md:border-b-0 md:border-r border-white/5">
                 
                 {/* URL Box */}
                 <div className="mb-6">
@@ -245,10 +244,10 @@ export default function Docs() {
               </div>
 
               {/* Right Side: Code & Response */}
-              <div className="w-full md:w-1/2 p-6 bg-[#050505] overflow-hidden flex flex-col">
+              <div className="w-full md:w-1/2 p-6 bg-[#050505] flex flex-col h-[450px] md:h-auto">
                 
                 {/* Tabs */}
-                <div className="flex gap-2 mb-4 bg-[#0f0f11] p-1 rounded-xl border border-white/5">
+                <div className="flex gap-2 mb-4 bg-[#0f0f11] p-1 rounded-xl border border-white/5 shrink-0">
                   <button onClick={() => setActiveTab('response')} className={`flex-1 flex items-center justify-center gap-2 py-2 text-xs font-bold rounded-lg transition-colors ${activeTab === 'response' ? 'bg-red-500/20 text-red-400' : 'text-gray-500 hover:text-gray-300'}`}>
                     <FileJson size={14} /> Response
                   </button>
@@ -270,32 +269,46 @@ export default function Docs() {
                     </button>
                   )}
 
+                  {/* Response Tab */}
                   {activeTab === 'response' && (
-                    response ? (
-                      <div className="absolute inset-0 overflow-auto custom-scrollbar p-4">
-                        {response.error && <div className="bg-red-500/10 border border-red-500/20 text-red-400 p-3 rounded-lg text-sm mb-4">{response.error}</div>}
-                        <pre className="text-green-400 text-xs font-mono leading-relaxed">
-                          {JSON.stringify(response, null, 2)}
-                        </pre>
-                      </div>
-                    ) : (
-                      <div className="absolute inset-0 flex flex-col items-center justify-center text-gray-600">
-                        <Terminal size={48} className="mb-4 opacity-20" />
-                        <p className="text-sm">Run the request to see the output</p>
-                      </div>
-                    )
+                    <div className="absolute inset-0 overflow-auto custom-scrollbar p-4">
+                      {loading ? (
+                        <div className="flex flex-col items-center justify-center h-full text-gray-500">
+                          <Loader2 className="animate-spin mb-4" size={32} />
+                          <p className="text-sm">Sending request...</p>
+                        </div>
+                      ) : response ? (
+                        <>
+                          {response.error && <div className="bg-red-500/10 border border-red-500/20 text-red-400 p-3 rounded-lg text-sm mb-4">{response.error}</div>}
+                          <pre className="text-green-400 text-xs font-mono leading-relaxed">
+                            {JSON.stringify(response, null, 2)}
+                          </pre>
+                        </>
+                      ) : (
+                        <div className="flex flex-col items-center justify-center h-full text-gray-600">
+                          <Terminal size={48} className="mb-4 opacity-20" />
+                          <p className="text-sm">Click "Send Request" to see the output</p>
+                        </div>
+                      )}
+                    </div>
                   )}
 
+                  {/* cURL Tab */}
                   {activeTab === 'curl' && (
-                    <pre className="absolute inset-0 overflow-auto custom-scrollbar p-4 text-cyan-400 text-xs font-mono leading-relaxed">
-                      {getCurl()}
-                    </pre>
+                    <div className="absolute inset-0 overflow-auto custom-scrollbar p-4">
+                      <pre className="text-cyan-400 text-xs font-mono leading-relaxed whitespace-pre-wrap">
+                        {getCurl()}
+                      </pre>
+                    </div>
                   )}
 
+                  {/* fetch Tab */}
                   {activeTab === 'fetch' && (
-                    <pre className="absolute inset-0 overflow-auto custom-scrollbar p-4 text-yellow-400 text-xs font-mono leading-relaxed">
-                      {getFetch()}
-                    </pre>
+                    <div className="absolute inset-0 overflow-auto custom-scrollbar p-4">
+                      <pre className="text-yellow-400 text-xs font-mono leading-relaxed whitespace-pre-wrap">
+                        {getFetch()}
+                      </pre>
+                    </div>
                   )}
 
                 </div>
