@@ -6,16 +6,33 @@ import axios from 'axios';
 import { useAuth } from '../context/AuthContext';
 
 const apiEndpoints = [
+  // SinhalaSub
   { site: 'sinhalasub', type: 'search', name: 'SinhalaSub Search', path: '/sinhalasub/search', params: [{ name: 'q', defaultValue: 'spider' }, { name: 'query', defaultValue: 'spider' }] },
   { site: 'sinhalasub', type: 'movie', name: 'SinhalaSub Movie Info', path: '/sinhalasub/movie', params: [{ name: 'url', defaultValue: 'https://sinhalasub.lk/movies/spider-man-2002-sinhala-subtitles/' }] },
-  { site: 'sinhalacartoons', type: 'search', name: 'SinhalaCartoons Search', path: '/sinhalacartoons/search', params: [{ name: 'query', defaultValue: 'ben' }, { name: 'q', defaultValue: 'ben' }] },
-  { site: 'api/facebook', type: 'dl', name: 'Facebook Download', path: '/api/facebook/dl', params: [{ name: 'url', defaultValue: 'https://www.facebook.com/share/v/14ySVDL7DRH/' }] },
+  { site: 'sinhalasub', type: 'tvshow', name: 'SinhalaSub TV Show Info', path: '/sinhalasub/tvshow', params: [{ name: 'url', defaultValue: 'https://sinhalasub.lk/tvshows/game-of-thrones-2011-sinhala-subtitles/' }] },
+  { site: 'sinhalasub', type: 'episode', name: 'SinhalaSub Episode Info', path: '/sinhalasub/episode', params: [{ name: 'url', defaultValue: 'https://sinhalasub.lk/episodes/game-of-thrones-s08e01/' }] },
+  { site: 'sinhalasub', type: 'dl', name: 'SinhalaSub Download Link', path: '/sinhalasub/dl', params: [{ name: 'url', defaultValue: 'https://sinhalasub.lk/links/dblodnfudz/' }] },
+  
+  // SinhalaCartoons
+  { site: 'sinhalacartoons', type: 'search', name: 'SinhalaCartoons Search', path: '/sinhalacartoons/search', params: [{ name: 'query', defaultValue: 'ben' }, { name: 'q', defaultValue: 'ben' }, { name: 'page', defaultValue: '1' }] },
+  { site: 'sinhalacartoons', type: 'info', name: 'SinhalaCartoons Info', path: '/sinhalacartoons/info', params: [{ name: 'url', defaultValue: 'https://sinhalacartoons.com/the-bad-guys-2-sinhala-dubbed/' }] },
+  { site: 'sinhalacartoons', type: 'tvshow', name: 'SinhalaCartoons TV Show', path: '/sinhalacartoons/tvshow', params: [{ name: 'url', defaultValue: 'https://sinhalacartoons.com/ben-10-omniverse-season-8/' }, { name: 'ep', defaultValue: '1' }] },
+  { site: 'sinhalacartoons', type: 'dl', name: 'SinhalaCartoons Download', path: '/sinhalacartoons/dl', params: [{ name: 'url', defaultValue: 'https://sinhalacartoons.com/the-bad-guys-2-sinhala-dubbed/' }] },
+
+  // Facebook & TikTok
+  { site: 'api/facebook', type: 'dl', name: 'Facebook Download V1', path: '/api/facebook/dl', params: [{ name: 'url', defaultValue: 'https://www.facebook.com/share/v/14ySVDL7DRH/' }] },
+  { site: 'api/facebook', type: 'dl', name: 'Facebook Download V2', path: '/api/facebook/dl/v2', params: [{ name: 'url', defaultValue: 'https://www.facebook.com/share/v/14ySVDL7DRH/' }] },
   { site: 'api/tiktok', type: 'dl', name: 'TikTok Download', path: '/api/tiktok/dl', params: [{ name: 'url', defaultValue: 'https://www.tiktok.com/@tiktok/video/7106594312292453675' }] },
+  { site: 'api/tiktok', type: 'search', name: 'TikTok Search', path: '/api/tiktok/search', params: [{ name: 'query', defaultValue: 'car' }, { name: 'q', defaultValue: 'car' }, { name: 'count', defaultValue: '5' }] },
+
+  // YouTube
+  { site: 'api/yt', type: 'search', name: 'YouTube Search', path: '/api/yt/search', params: [{ name: 'q', defaultValue: 'sinhala song' }, { name: 'limit', defaultValue: '10' }] },
+  { site: 'api', type: 'ytmp3', name: 'YouTube MP3', path: '/api/ytmp3', params: [{ name: 'url', defaultValue: 'https://youtu.be/q3QcfUL3O2c' }] },
 ];
 
 export default function Docs() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-  const { user } = useAuth(); // ලොග් වෙච්ච යූසර් ව මෙතනින් ගන්නවා
+  const { user } = useAuth(); 
   
   const [selectedApi, setSelectedApi] = useState(null);
   const [inputValues, setInputValues] = useState({});
@@ -61,7 +78,7 @@ export default function Docs() {
         <main className="p-4 md:p-10 max-w-6xl mx-auto">
           <div className="mb-8">
             <h1 className="text-3xl font-bold mb-2">API Directory</h1>
-            <p className="text-gray-400 text-sm mb-6">Select an endpoint to test live.</p>
+            <p className="text-gray-400 text-sm mb-6">Select an endpoint to test live. ({filteredEndpoints.length} routes)</p>
             
             <div className="relative max-w-md">
               <Search className="absolute left-4 top-3.5 text-gray-500" size={20} />
@@ -124,7 +141,6 @@ export default function Docs() {
                     api_key <span className="bg-gray-800 text-[10px] px-1.5 py-0.5 rounded text-gray-400">HEADER / QUERY</span>
                   </label>
                   <div className="relative">
-                    {/* මෙතන තමයි ලොග් වෙච්ච යූසර්ගේ API Key එක එන්නේ */}
                     <input type="text" readOnly value={user ? user.apiKey : "Please login"} 
                       className={`w-full bg-black/50 border border-gray-700 rounded-lg p-3 text-sm outline-none ${user ? 'text-green-400 font-mono' : 'text-red-400'}`} />
                     {user && <CheckCircle2 size={16} className="absolute right-3 top-3 text-green-500" />}
