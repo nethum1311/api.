@@ -1,13 +1,22 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Navbar from '../components/Navbar';
 import Sidebar from '../components/Sidebar';
-import { Copy, RefreshCw, Key, Activity, Shield, Zap, CheckCircle2 } from 'lucide-react';
+import { Copy, RefreshCw, Key, Activity, Shield, Zap, CheckCircle2, Loader2 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useRouter } from 'next/router';
 
 export default function Dashboard() {
-  const { user, logout } = useAuth();
+  const { user, loading, logout } = useAuth();
   const [copied, setCopied] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const router = useRouter();
+
+  // ලොග් වෙලා නැත්නම් ලොගින් පේජ් එකට යවනවා
+  useEffect(() => {
+    if (!loading && !user) {
+      router.push('/login');
+    }
+  }, [user, loading, router]);
 
   const copyKey = () => {
     if (!user) return;
@@ -16,7 +25,16 @@ export default function Dashboard() {
     setTimeout(() => setCopied(false), 2000);
   };
 
-  if (!user) return <div className="min-h-screen bg-[#050505]"></div>;
+  // ලෝඩ් වෙනකම් ලස්සන ස්පිනර් එකක් පෙන්නනවා (කළු පාට වෙනුවට)
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-[#050505] flex items-center justify-center">
+        <Loader2 className="animate-spin text-red-500" size={48} />
+      </div>
+    );
+  }
+
+  if (!user) return null;
 
   return (
     <div className="min-h-screen bg-[#050505] text-white font-sans pb-20 relative overflow-hidden flex">
