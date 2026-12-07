@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { useRouter } from 'next/router';
-import { Home, Book, Activity, Cpu, ShoppingBag, User, LogOut, X } from 'lucide-react';
+import { Home, Book, Activity, Cpu, ShoppingBag, LogOut, X, Shield } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
 export default function Sidebar({ isOpen, setIsOpen }) {
@@ -17,15 +17,12 @@ export default function Sidebar({ isOpen, setIsOpen }) {
 
   return (
     <>
-      {/* Mobile Overlay */}
       {isOpen && (
         <div className="fixed inset-0 bg-black/60 z-40 lg:hidden backdrop-blur-sm" onClick={() => setIsOpen(false)} />
       )}
 
-      {/* Sidebar Panel */}
       <div className={`fixed top-0 left-0 h-full w-[280px] glass-panel border-r border-white/5 z-50 transform transition-transform duration-300 ease-in-out ${isOpen ? 'translate-x-0' : '-translate-x-full'} lg:translate-x-0 flex flex-col`}>
         
-        {/* Logo */}
         <div className="p-6 flex items-center justify-between border-b border-white/5">
           <Link href="/" className="flex items-center gap-3 btn-press">
             <div className="w-10 h-10 flex items-center justify-center bg-gradient-to-br from-red-600 to-red-900 rounded-xl shadow-[0_0_20px_rgba(220,38,38,0.5)]">
@@ -38,7 +35,6 @@ export default function Sidebar({ isOpen, setIsOpen }) {
           <button onClick={() => setIsOpen(false)} className="lg:hidden text-gray-400 btn-press"><X size={24}/></button>
         </div>
 
-        {/* Links */}
         <div className="flex-1 overflow-y-auto p-4 space-y-2 mt-4">
           {navItems.map((item) => {
             const isActive = router.pathname === item.path;
@@ -49,9 +45,16 @@ export default function Sidebar({ isOpen, setIsOpen }) {
               </Link>
             );
           })}
+
+          {/* ඇඩ්මින්ට විතරක් පේන ලින්ක් එක */}
+          {user && user.email === 'ytshaggy04@gmail.com' && (
+            <Link href="/admin" onClick={() => setIsOpen(false)} className={`flex items-center gap-4 px-4 py-3 rounded-xl transition-all duration-300 ${router.pathname === '/admin' ? 'bg-red-500/10 text-red-400 border border-red-500/20' : 'text-gray-400 hover:bg-white/5 hover:text-white'} btn-press mt-2 border-t border-white/5 pt-4`}>
+              <Shield size={20} />
+              <span className="font-semibold text-sm">Admin Panel</span>
+            </Link>
+          )}
         </div>
 
-        {/* User Profile Area */}
         <div className="p-4 border-t border-white/5">
           {user ? (
             <div className="bg-black/40 border border-white/5 p-4 rounded-xl">
