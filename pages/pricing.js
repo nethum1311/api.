@@ -19,14 +19,11 @@ export default function Pricing() {
   const [receipt, setReceipt] = useState(null);
   const [loading, setLoading] = useState(false);
 
-  // Image Upload Handler
   const handleFileChange = (e) => {
     const file = e.target.files[0];
     if (file) {
       const reader = new FileReader();
-      reader.onloadend = () => {
-        setReceipt(reader.result); // Base64 string
-      };
+      reader.onloadend = () => setReceipt(reader.result); 
       reader.readAsDataURL(file);
     }
   };
@@ -56,35 +53,37 @@ export default function Pricing() {
   };
 
   return (
-    <div className="min-h-screen bg-[#050505] text-white font-sans pb-20 relative overflow-hidden">
+    <div className="min-h-screen bg-[#050505] text-white font-sans pb-20 relative overflow-hidden flex">
       <Sidebar isOpen={isSidebarOpen} setIsOpen={setIsSidebarOpen} />
       <Navbar toggleSidebar={() => setIsSidebarOpen(true)} />
       
-      <main className="lg:ml-[280px] pt-24 px-4 max-w-5xl mx-auto relative z-10">
-        <div className="text-center mb-12">
-          <h1 className="text-4xl font-extrabold mb-4">Upgrade Your Limits</h1>
-          <p className="text-gray-400">Choose a package that fits your needs.</p>
-        </div>
+      <div className="flex-1 lg:ml-[280px] w-full pt-16 lg:pt-0">
+        <main className="p-4 md:p-10 max-w-5xl mx-auto relative z-10">
+          <div className="text-center mb-12">
+            <h1 className="text-4xl font-extrabold mb-4">Upgrade Your Limits</h1>
+            <p className="text-gray-400">Choose a package that fits your needs.</p>
+          </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {packages.map((pkg) => (
-            <div key={pkg.id} className={`glass-panel p-8 rounded-3xl relative ${pkg.popular ? 'border-red-500/50 shadow-[0_0_30px_rgba(220,38,38,0.15)]' : ''}`}>
-              {pkg.popular && <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-red-600 text-white text-xs font-bold px-4 py-1 rounded-full">MOST POPULAR</span>}
-              <h3 className="text-xl font-bold mb-2">{pkg.name}</h3>
-              <p className="text-gray-400 text-sm mb-6">{pkg.desc}</p>
-              <div className="text-4xl font-black mb-6">Rs. {pkg.price}</div>
-              <ul className="space-y-3 mb-8 text-sm text-gray-300">
-                <li className="flex items-center gap-2"><span className="text-red-500">✓</span> {pkg.reqs} Requests</li>
-                <li className="flex items-center gap-2"><span className="text-red-500">✓</span> Instant Activation</li>
-                <li className="flex items-center gap-2"><span className="text-red-500">✓</span> 24/7 Support</li>
-              </ul>
-              <button onClick={() => setSelectedPackage(pkg)} className="w-full bg-red-600 hover:bg-red-500 text-white font-bold py-3 rounded-xl transition-all btn-press">
-                Buy Now
-              </button>
-            </div>
-          ))}
-        </div>
-      </main>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {packages.map((pkg) => (
+              <div key={pkg.id} className={`glass-panel p-8 rounded-3xl relative ${pkg.popular ? 'border-red-500/50 shadow-[0_0_30px_rgba(220,38,38,0.15)]' : ''}`}>
+                {pkg.popular && <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-red-600 text-white text-xs font-bold px-4 py-1 rounded-full">MOST POPULAR</span>}
+                <h3 className="text-xl font-bold mb-2">{pkg.name}</h3>
+                <p className="text-gray-400 text-sm mb-6">{pkg.desc}</p>
+                <div className="text-4xl font-black mb-6">Rs. {pkg.price}</div>
+                <ul className="space-y-3 mb-8 text-sm text-gray-300">
+                  <li className="flex items-center gap-2"><span className="text-red-500">✓</span> {pkg.reqs} Requests</li>
+                  <li className="flex items-center gap-2"><span className="text-red-500">✓</span> Instant Activation</li>
+                  <li className="flex items-center gap-2"><span className="text-red-500">✓</span> 24/7 Support</li>
+                </ul>
+                <button onClick={() => setSelectedPackage(pkg)} className="w-full bg-red-600 hover:bg-red-500 text-white font-bold py-3 rounded-xl transition-all btn-press">
+                  Buy Now
+                </button>
+              </div>
+            ))}
+          </div>
+        </main>
+      </div>
 
       {/* PAYMENT MODAL */}
       {selectedPackage && (
