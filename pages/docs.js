@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import Sidebar from '../components/Sidebar';
 import Navbar from '../components/Navbar';
-import { Play, X, Loader2, Copy, CheckCircle2, Search, Download } from 'lucide-react';
+import { Play, X, Loader2, Copy, CheckCircle2, Search } from 'lucide-react';
 import axios from 'axios';
 import { useAuth } from '../context/AuthContext';
 
@@ -43,7 +43,7 @@ const apiEndpoints = [
   { site: 'api/yt', type: 'search', name: 'YouTube Search', path: '/api/yt/search', params: [{ name: 'q', defaultValue: 'sinhala song' }, { name: 'limit', defaultValue: '10' }] },
   { site: 'api', type: 'ytmp3', name: 'YouTube MP3', path: '/api/ytmp3', params: [{ name: 'url', defaultValue: 'https://youtu.be/q3QcfUL3O2c' }] },
   
-  // YouTube MP4 (Supun API)
+  // YouTube MP4 (අලුතෙන් එකතු කළා)
   { site: 'api/download/ytmp4', type: 'dl', name: 'Youtube Mp4 Download', path: '/api/download/ytmp4/dl', params: [{ name: 'url', defaultValue: 'https://youtu.be/rQ56DAQRhNs' }, { name: 'quality', defaultValue: '480p' }] },
 ];
 
@@ -90,7 +90,6 @@ export default function Docs() {
   const getLiveUrl = () => {
     if (!selectedApi || !user) return '';
     const queryParams = new URLSearchParams({ ...inputValues, api_key: user.apiKey }).toString();
-    // මෙතනදි අපි වෙබ් එකේ ඩොමේන් එක ගන්නවා
     const domain = typeof window !== 'undefined' ? window.location.origin : 'https://api.shaggytech.online';
     return `${domain}/api/proxy${selectedApi.path}?${queryParams}`;
   };
@@ -157,7 +156,7 @@ export default function Docs() {
         </main>
       </div>
 
-      {/* TRY LIVE MODAL (Terminal Design) */}
+      {/* TRY LIVE MODAL (Terminal Design - කලින් තිබ්බ විදියටම) */}
       {selectedApi && (
         <div className="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 z-[100]">
           <div className="bg-[#0f0f11] w-full max-w-3xl rounded-2xl border border-white/10 shadow-2xl flex flex-col max-h-[90vh] overflow-hidden">
@@ -184,7 +183,7 @@ export default function Docs() {
                 </div>
               </div>
 
-              {/* LIVE URL BOX */}
+              {/* LIVE URL BOX (ඔයා ඉල්ලපු එක) */}
               <div className="mb-6">
                 <label className="block text-xs font-bold text-gray-400 mb-2">URL</label>
                 <div className="bg-[#050505] border border-gray-800 rounded-xl p-3 flex flex-col gap-3">
@@ -222,7 +221,6 @@ export default function Docs() {
                     className={`w-full bg-[#050505] border border-gray-800 rounded-lg p-3 text-sm outline-none font-mono ${user ? 'text-cyan-400' : 'text-red-400'}`} />
                   {user && <CheckCircle2 size={16} className="absolute right-3 top-3 text-green-500" />}
                 </div>
-                <p className="text-[10px] text-gray-500 mt-1">Key is applied to the request automatically.</p>
               </div>
 
               {/* BUTTONS */}
@@ -231,7 +229,7 @@ export default function Docs() {
                   className="bg-white hover:bg-gray-200 text-black font-bold py-2.5 px-6 rounded-lg flex items-center justify-center gap-2 transition-all btn-press disabled:opacity-50">
                   {loading ? <Loader2 className="animate-spin" size={18} /> : <Play size={18} />} Run
                 </button>
-                <button onClick={() => copyToClipboard(`curl -X GET "${getLiveUrl()}"`)} className="bg-[#1a1a20] hover:bg-[#25252a] border border-gray-700 text-gray-300 font-bold py-2.5 px-6 rounded-lg flex items-center gap-2 btn-press transition-colors">
+                <button onClick={() => copyToClipboard(getLiveUrl())} className="bg-[#1a1a20] hover:bg-[#25252a] border border-gray-700 text-gray-300 font-bold py-2.5 px-6 rounded-lg flex items-center gap-2 btn-press transition-colors">
                   <Copy size={16} /> Copy cURL
                 </button>
                 <button onClick={() => copyToClipboard(getLiveUrl())} className="bg-[#1a1a20] hover:bg-[#25252a] border border-gray-700 text-gray-300 font-bold py-2.5 px-6 rounded-lg flex items-center gap-2 btn-press transition-colors">
@@ -246,64 +244,14 @@ export default function Docs() {
                 <button className="text-gray-500 font-bold text-sm pb-2 hover:text-gray-300">fetch</button>
               </div>
 
-              {/* RESPONSE AREA */}
+              {/* RESPONSE AREA (අර පරණ විදියටම අමු JSON එක එනවා) */}
               {response && (
                 <div>
                   {response.error && <div className="bg-red-500/10 text-red-400 p-3 rounded-lg text-sm mb-4">{response.error}</div>}
                   
-                  {/* විශේෂ UI එක YTMP4 එකට */}
-                  {selectedApi.path.includes('/ytmp4') && response.result ? (
-                    <div className="bg-[#050505] border border-white/10 rounded-xl p-5 flex flex-col md:flex-row gap-5">
-                      {response.info && response.info.thumbnail && (
-                        <img src={response.info.thumbnail} alt="Video" className="w-full md:w-48 h-32 object-cover rounded-lg border border-white/10" />
-                      )}
-                      <div className="flex-1">
-                        <h3 className="text-lg font-bold text-white mb-1 line-clamp-2">
-                          {response.info ? response.info.title : 'Video Info'}
-                        </h3>
-                        <p className="text-xs text-gray-400 mb-4">
-                          {response.info ? response.info.channel : ''} • {response.result.quality || 'N/A'}
-                        </p>
-                        
-                        <div className="flex flex-wrap gap-2">
-                          <a href={response.result.downloadUrl} target="_blank" rel="noopener noreferrer" className="bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold py-2 px-4 rounded-lg flex items-center gap-2 btn-press">
-                            <Download size={14}/> Download {response.result.quality} ({response.result.sizeFormatted})
-                          </a>
-                        </div>
-                      </div>
-                    </div>
-                  ) : selectedApi.path === '/api/yt/search' && response.results ? (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-h-[400px] overflow-y-auto custom-scrollbar pr-2">
-                      {response.results.map((video) => (
-                        <a key={video.videoId} href={video.url} target="_blank" rel="noopener noreferrer" className="bg-[#050505] border border-white/10 rounded-xl overflow-hidden group hover:border-red-500/50 transition-all btn-press flex flex-col">
-                          <div className="relative aspect-video overflow-hidden">
-                            <img src={video.thumbnail} alt={video.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-                            <span className="absolute bottom-2 right-2 bg-black/80 backdrop-blur-sm text-white text-[10px] font-bold px-2 py-0.5 rounded">{video.duration}</span>
-                          </div>
-                          <div className="p-3 flex flex-col flex-1">
-                            <h4 className="text-xs font-bold text-white line-clamp-2 leading-tight mb-1 group-hover:text-red-400 transition-colors">{video.title}</h4>
-                            <p className="text-[10px] text-gray-400 mt-auto">{video.author}</p>
-                          </div>
-                        </a>
-                      ))}
-                    </div>
-                  ) : selectedApi.path === '/api/ytmp3' && response.data ? (
-                    <div className="bg-[#050505] border border-white/10 rounded-xl p-5 flex flex-col md:flex-row items-center gap-5">
-                      <img src={response.data.thumbnail} alt="Thumbnail" className="w-32 h-32 object-cover rounded-lg border border-white/10" />
-                      <div className="flex-1 text-center md:text-left">
-                        <h3 className="text-lg font-bold text-white mb-1">{response.data.title}</h3>
-                        <p className="text-xs text-gray-400 mb-4">{response.data.duration} • {response.data.quality}</p>
-                        <a href={response.data.download_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 bg-cyan-600 hover:bg-cyan-500 text-white font-bold py-2 px-6 rounded-lg btn-press transition-colors">
-                          <Download size={16} /> Download MP3
-                        </a>
-                      </div>
-                    </div>
-                  ) : (
-                    /* අමු JSON එක */
-                    <pre className="bg-[#050505] p-4 rounded-xl border border-white/5 text-green-300 text-xs overflow-auto max-h-64 font-mono custom-scrollbar">
-                      {JSON.stringify(response, null, 2)}
-                    </pre>
-                  )}
+                  <pre className="bg-[#050505] p-4 rounded-xl border border-white/5 text-green-300 text-xs overflow-auto max-h-64 font-mono custom-scrollbar">
+                    {JSON.stringify(response, null, 2)}
+                  </pre>
                 </div>
               )}
 
