@@ -1,71 +1,79 @@
 import { useState, useEffect } from 'react';
-import Sidebar from '../components/Sidebar';
-import { Menu, AlertCircle, CheckCircle, Info } from 'lucide-react';
+import Navbar from '../components/Navbar';
+import { AlertCircle, CheckCircle, Info, RefreshCw } from 'lucide-react';
 import { useRouter } from 'next/router';
+import useSWR from 'swr';
+import axios from 'axios';
 
-const dummyLogs = [
-  { id: 1, type: 'success', msg: 'GET /sinhalasub/search - 200 OK', time: 'Just now', ip: '192.168.1.1' },
-  { id: 2, type: 'error', msg: 'GET /api/facebook/dl - 500 Internal Error', time: '2 mins ago', ip: '192.168.1.5' },
-  { id: 3, type: 'info', msg: 'New user registered: nethum', time: '10 mins ago', ip: '192.168.1.10' },
-  { id: 4, type: 'success', msg: 'GET /api/ytmp3 - 200 OK', time: '15 mins ago', ip: '192.168.1.12' },
-];
+const fetcher = (url) => axios.get(url).then(res => res.data);
 
 export default function Logs() {
-  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-  const [user, setUser] = useState(null);
   const router = useRouter();
+  const [user, setUser] = useState(null);
+
+  // SWR පාවිච්චි කරලා තත්පර 3න් 3ට ලොග්ස් අප්ඩේට් කරනවා (Real-time)
+  const { data: logs, error } = useSWR('/api/admin/logs', fetcher, { refreshInterval: 3000 });
 
   useEffect(() => {
-    const savedUser = localStorage.getItem('shaggy_user');
-    if (savedUser) setUser(JSON.parse(savedUser));
-    else router.push('/login');
+    axios.get('/api/auth/me')
+      .then(res => setUser(res.data))
+      .catch(() => router.push('/login'));
   }, [router]);
 
-  const handleLogout = () => {
-    localStorage.removeItem('shaggy_user');
-    router.push('/login');
-  };
+  if (!user) return <div className="min-h-screen bg-[#050505]"></div>;
 
   return (
-    <div className="min-h-screen bg-[#050505] text-white font-sans flex">
-      <Sidebar isOpen={isSidebarOpen} setIsOpen={setIsSidebarOpen} user={user} onLogout={handleLogout} />
-
-      <div className="flex-1 lg:ml-[280px] w-full overflow-hidden">
-        <nav className="border-b border-gray-800/50 p-4 flex justify-between items-center bg-[#050505]/80 backdrop-blur-md sticky top-0 z-30">
-          <div className="flex items-center gap-4">
-            <button onClick={() => setIsSidebarOpen(true)} className="lg:hidden text-gray-400 hover:text-white"><Menu size={24} /></button>
-            <h2 className="text-lg font-semibold text-gray-200 hidden sm:block">Live Request Logs</h2>
+    <div className="min-h-screen bg-[#050505] text-white font-sans pb-20">
+      <Navbar />
+      
+      <main className="pt-32 px-4 max-w-5xl mx-auto">
+        <div className="flex justify-between items-center mb-8">
+          <div>
+            <h1 className="text-3xl font-bold mb-2">Live Request Logs</h1>
+            <p className="text-gray-400 text-sm">Real-time API activity tracking.</p>
           </div>
-        </nav>
+          <div className="flex items-center gap-2 bg-green-500/10 border border-green-500/20 px-4 py-2 rounded-full">
+            <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
+            <span className="text-xs font-bold text-green-400">LIVE UPDATING</span>
+          </div>
+        </div>
 
-        <main className="p-4 md:p-8 max-w-5xl mx-auto">
-          <div className="bg-[#0f0f13] rounded-2xl border border-gray-800 overflow-hidden">
-            <div className="p-5 border-b border-gray-800 flex justify-between items-center">
-              <h3 className="font-bold">Recent Activity</h3>
-              <span className="text-xs bg-green-500/10 text-green-400 px-2 py-1 rounded border border-green-500/20">Live Updates On</span>
-            </div>
+        <div className="glass-panel rounded-2xl border border-gray-800 overflow-hidden">
+          <div className="p-5 border-b border-gray-800 flex justify-between items-center bg-[#0a0a0a]/50">
+            <h3 className="font-bold text-lg">Recent Activity</h3>
+            <RefreshCw size={16} className="text-gray-500 animate-spin" />
+          </div>
+          
+          <div className="divide-y divide-gray-800/50">
+            {!logs && <div className="p-10 text-center text-gray-500">Loading logs...</div>}
             
-            <div className="divide-y divide-gray-800/50">
-              {dummyLogs.map((log) => (
-                <div key={log.id} className="p-4 flex items-center justify-between hover:bg-gray-800/20 transition-colors">
-                  <div className="flex items-center gap-4">
-                    {log.type === 'success' && <CheckCircle size={18} className="text-green-500" />}
-                    {log.type === 'error' && <AlertCircle size={18} className="text-red-500" />}
-                    {log.type === 'info' && <Info size={18} className="text-blue-500" />}
-                    <div>
-                      <p className="text-sm text-gray-200 font-mono">{log.msg}</p>
-                      <p className="text-xs text-gray-500">{log.time} • IP: {log.ip}</p>
-                    </div>
+            {logs && logs.length === 0 && (
+              <div className="p-10 text-center text-gray-500">No logs found yet. Make an API request!</div>
+            )}
+
+            {logs && logs.map((log, index) => (
+              <div key={log._id || index} className="p-4 flex items-center justify-between hover:bg-white/5 transition-colors duration-300">
+                <div className="flex items-center gap-4">
+                  <div className="p-2 rounded-lg bg-green-500/10">
+                    <CheckCircle size={18} className="text-green-500" />
                   </div>
-                  <span className={`text-xs px-2 py-1 rounded ${log.type === 'error' ? 'bg-red-500/10 text-red-400' : 'bg-gray-800 text-gray-400'}`}>
-                    {log.type.toUpperCase()}
-                  </span>
+                  <div>
+                    <p className="text-sm text-gray-200 font-mono">
+                      GET <span className="text-red-400">/{log.endpoint || 'unknown'}</span>
+                    </p>
+                    <p className="text-xs text-gray-500 mt-1">
+                      {new Date(log.timestamp).toLocaleString()} • IP: {log.ip || 'Unknown'}
+                    </p>
+                  </div>
                 </div>
-              ))}
-            </div>
+                <span className="text-xs font-bold text-green-400 bg-green-500/10 px-3 py-1 rounded-lg border border-green-500/20">
+                  200 OK
+                </span>
+              </div>
+            ))}
           </div>
-        </main>
-      </div>
+        </div>
+      </main>
     </div>
   );
 }
