@@ -5,7 +5,7 @@ import { useAuth } from '../context/AuthContext';
 
 export default function Sidebar({ isOpen, setIsOpen }) {
   const router = useRouter();
-  const { user, logout } = useAuth();
+  const { user, loading, logout } = useAuth();
 
   const navItems = [
     { name: 'Dashboard', icon: Home, path: '/dashboard' },
@@ -23,7 +23,6 @@ export default function Sidebar({ isOpen, setIsOpen }) {
 
       <div className={`fixed top-0 left-0 h-full w-[280px] glass-panel border-r border-white/5 z-50 transform transition-transform duration-300 ease-in-out ${isOpen ? 'translate-x-0' : '-translate-x-full'} lg:translate-x-0 flex flex-col`}>
         
-        {/* Logo */}
         <div className="p-6 flex items-center justify-between border-b border-white/5">
           <Link href="/" className="flex items-center gap-3 btn-press">
             <div className="w-10 h-10 flex items-center justify-center bg-gradient-to-br from-red-600 to-red-900 rounded-xl shadow-[0_0_20px_rgba(220,38,38,0.5)]">
@@ -36,7 +35,6 @@ export default function Sidebar({ isOpen, setIsOpen }) {
           <button onClick={() => setIsOpen(false)} className="lg:hidden text-gray-400 btn-press"><X size={24}/></button>
         </div>
 
-        {/* Navigation Links */}
         <div className="flex-1 overflow-y-auto p-4 space-y-2 mt-4 custom-scrollbar">
           {navItems.map((item) => {
             const isActive = router.pathname === item.path;
@@ -48,7 +46,6 @@ export default function Sidebar({ isOpen, setIsOpen }) {
             );
           })}
 
-          {/* Admin Link (Only for Admin) */}
           {user && user.email === 'ytshaggy04@gmail.com' && (
             <Link href="/admin" onClick={() => setIsOpen(false)} className={`flex items-center gap-4 px-4 py-3 rounded-xl transition-all duration-300 ${router.pathname === '/admin' ? 'bg-red-500/10 text-red-400 border border-red-500/20' : 'text-gray-400 hover:bg-white/5 hover:text-white'} btn-press mt-2 border-t border-white/5 pt-4`}>
               <Shield size={20} />
@@ -57,9 +54,11 @@ export default function Sidebar({ isOpen, setIsOpen }) {
           )}
         </div>
 
-        {/* Profile Area / Login Button */}
+        {/* මෙතන තමයි Login Button එක පේන්නේ */}
         <div className="p-4 border-t border-white/5">
-          {user ? (
+          {loading ? (
+            <div className="text-center text-gray-500 text-sm">Checking login...</div>
+          ) : user ? (
             <div className="bg-black/40 border border-white/5 p-4 rounded-xl">
               <div className="flex items-center gap-3 mb-3">
                 <div className="w-10 h-10 rounded-full bg-gradient-to-br from-red-600 to-red-900 flex items-center justify-center font-bold text-white">
