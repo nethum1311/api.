@@ -13,7 +13,7 @@ export default async function handler(req, res) {
 
   const { slug, api_key, ...params } = req.query; 
 
-  if (!slug || slug.length < 2) return res.status(400).json({ error: "Invalid path" });
+  if (!slug || slug.length === 0) return res.status(400).json({ error: "Path is required" });
   if (!api_key) return res.status(401).json({ error: "API Key required." });
 
   try {
@@ -24,31 +24,29 @@ export default async function handler(req, res) {
     if (!user) return res.status(401).json({ error: "Invalid API Key" });
     if (user.requestsRemaining <= 0) return res.status(403).json({ error: "Request limit exceeded" });
 
-    // --- මෙතන තමයි වෙනස් වෙන්නේ ---
-    const provider = slug[0]; // 'laksidu' හෝ 'supun'
-    const endpointPath = slug.slice(1).join('/'); // ඉතුරු පාත් එක
+    // මෙතනදී අපි තීරණය කරනවා මොන සර්වර් එකට යවන්නද කියලා (User ට පේන්නේ නෑ)
+    const fullPath = slug.join('/'); 
     
     let targetUrl = '';
     let targetApiKey = '';
 
-    if (provider === 'supun') {
-      targetUrl = `${SUPUN_API_URL}/${endpointPath}`;
+    if (fullPath.includes('ytmp4')) {
+      // අර Supun ගේ එකට යන්නේ මෙතනින්
+      targetUrl = `${SUPUN_API_URL}/${fullPath}`;
       targetApiKey = SUPUN_API_KEY;
     } else {
-      // Default එක විදියට Laksidu යනවා
-      targetUrl = `${FRIEND_API_URL}/${endpointPath}`;
+      // අනිත් හැම එකක්ම යාළුවගේ එකට යනවා
+      targetUrl = `${FRIEND_API_URL}/${fullPath}`;
       targetApiKey = FRIEND_API_KEY;
     }
-    // ---------------------------------
 
     const queryParams = new URLSearchParams({ ...params, api_key: targetApiKey });
     const response = await axios.get(`${targetUrl}?${queryParams.toString()}`);
     
     await db.collection("users").updateOne({ _id: user._id }, { $inc: { requestsRemaining: -1 } });
-    await db.collection("logs").insertOne({ apiKey: api_key, path: slug.join('/'), timestamp: new Date() });
+    await db.collection("logs").insertOne({ apiKey: api_key, path: fullPath, timestamp: new Date() });
 
     let finalData = { ...response.data }; 
-    // අර අයගේ නම් අයින් කරනවා
     delete finalData.creator; 
     delete finalData.developer; 
     delete finalData.powered_by; 
