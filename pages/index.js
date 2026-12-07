@@ -7,8 +7,10 @@ export default function Home() {
     <div className="min-h-screen bg-[#050505] text-white font-sans overflow-hidden relative">
       <Navbar />
       
-      <div className="absolute top-[-10%] left-[-10%] w-[500px] h-[500px] bg-red-600/20 rounded-full blur-[120px] pointer-events-none"></div>
-      <div className="absolute bottom-[-10%] right-[-10%] w-[500px] h-[500px] bg-red-900/20 rounded-full blur-[120px] pointer-events-none"></div>
+      {/* Crystal Golaya Background Animations */}
+      <div className="absolute top-[20%] left-[10%] w-64 h-64 bg-red-600/30 rounded-full blur-[80px] animate-float animate-spin-360 pointer-events-none"></div>
+      <div className="absolute bottom-[20%] right-[10%] w-80 h-80 bg-red-900/40 rounded-full blur-[100px] animate-float-delayed pointer-events-none"></div>
+      <div className="absolute top-[50%] left-[50%] w-40 h-40 bg-purple-600/20 rounded-full blur-[60px] animate-float pointer-events-none"></div>
 
       <main className="pt-32 pb-16 px-4 max-w-7xl mx-auto relative z-10">
         
@@ -24,17 +26,18 @@ export default function Home() {
               The ultimate gateway for your next project. Fast, reliable, and secured with enterprise-grade infrastructure.
             </p>
             <div className="flex gap-4 justify-center md:justify-start">
-              <a href="/docs" className="bg-red-600 hover:bg-red-500 text-white font-bold py-3 px-8 rounded-xl shadow-[0_0_20px_rgba(220,38,38,0.4)] transition-all">Get Started</a>
-              <a href="/shop" className="bg-white/10 hover:bg-white/20 border border-white/10 text-white font-bold py-3 px-8 rounded-xl backdrop-blur-md transition-all">View Pricing</a>
+              <a href="/docs" className="bg-red-600 hover:bg-red-500 text-white font-bold py-3 px-8 rounded-xl shadow-[0_0_20px_rgba(220,38,38,0.4)] transition-all btn-press">Get Started</a>
+              <a href="/shop" className="bg-white/10 hover:bg-white/20 border border-white/10 text-white font-bold py-3 px-8 rounded-xl backdrop-blur-md transition-all btn-press">View Pricing</a>
             </div>
           </div>
 
           <div className="flex-1 flex justify-center">
-            <img src="https://tmpfiles.org/dl/wDALzF8w39xO/img-20261207-wa0001.jpg" alt="Shaggy API Banner" className="w-full max-w-lg rounded-2xl border border-white/10 shadow-2xl" />
+            {/* මෙතන ඔයාගේ banner.jpg එක public folder එකෙන් එනවා */}
+            <img src="/banner.jpg" alt="Shaggy API Banner" className="w-full max-w-lg rounded-2xl border border-white/10 shadow-2xl" />
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-12">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-12 relative z-10">
           <div className="bg-white/5 backdrop-blur-xl border border-white/10 p-6 rounded-2xl flex items-center gap-4 hover:border-red-500/50 transition-colors">
             <div className="bg-red-500/20 p-3 rounded-xl"><Activity className="text-red-400" size={24}/></div>
             <div>
