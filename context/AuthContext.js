@@ -10,7 +10,6 @@ export function AuthProvider({ children }) {
   const router = useRouter();
 
   useEffect(() => {
-    // කුකී එකෙන් යූසර් ඉන්නවද බලනවා
     axios.get('/api/auth/me')
       .then(res => setUser(res.data))
       .catch(() => setUser(null))
