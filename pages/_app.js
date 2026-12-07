@@ -8,19 +8,20 @@ function LoadingScreen({ progress }) {
     <div className="fixed inset-0 bg-[#050505] z-[9999] flex flex-col items-center justify-center">
       <div className="relative flex items-center justify-center mb-8">
         <div className="absolute inset-0 rounded-full border-t-2 border-red-500 animate-spin scale-150"></div>
-        <img src="https://tmpfiles.org/dl/w0ABzW8qYjlu/img-20261207-wa0000.jpg" alt="Shaggy API" className="w-24 h-24 rounded-2xl shadow-[0_0_30px_rgba(239,68,68,0.5)] z-10" />
+        {/* ලෝඩින් එකේදී ලෝගෝ එක පේන්න */}
+        <img src="/logo.jpg" alt="Shaggy API" className="w-24 h-24 rounded-2xl shadow-[0_0_30px_rgba(239,68,68,0.5)] z-10 object-cover" />
       </div>
       
       <h2 className="text-white text-2xl font-black tracking-widest mt-4">
         SHAGGY <span className="text-red-500">API</span>
       </h2>
-      <p className="text-gray-500 text-xs mt-2 font-mono">api.shaggytech.online</p>
       
-      <div className="w-64 h-1.5 bg-gray-900 rounded-full mt-8 overflow-hidden border border-gray-800">
-        <div className="h-full bg-gradient-to-r from-red-700 to-red-500 transition-all duration-300" style={{ width: `${progress}%` }}></div>
+      {/* Loading Bar Animation */}
+      <div className="w-64 h-2 bg-gray-900 rounded-full mt-8 overflow-hidden border border-gray-800 shadow-[0_0_10px_rgba(239,68,68,0.2)]">
+        <div className="h-full bg-gradient-to-r from-red-700 via-red-500 to-red-400 transition-all duration-200 ease-out" style={{ width: `${progress}%` }}></div>
       </div>
       <div className="flex justify-between w-64 mt-2 text-[10px] text-gray-500 font-mono">
-        <span>Initializing Systems...</span>
+        <span>Loading Assets...</span>
         <span>{progress}%</span>
       </div>
     </div>
@@ -35,13 +36,13 @@ function MyApp({ Component, pageProps: { session, ...pageProps } }) {
   useEffect(() => {
     const handleStart = () => {
       setLoading(true);
-      setProgress(20);
-      setTimeout(() => setProgress(60), 300);
-      setTimeout(() => setProgress(85), 800);
+      setProgress(30);
+      setTimeout(() => setProgress(70), 200);
+      setTimeout(() => setProgress(90), 500);
     };
     const handleComplete = () => {
       setProgress(100);
-      setTimeout(() => setLoading(false), 400);
+      setTimeout(() => setLoading(false), 300);
     };
 
     router.events.on('routeChangeStart', handleStart);
