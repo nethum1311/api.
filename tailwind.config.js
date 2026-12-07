@@ -5,7 +5,13 @@ module.exports = {
     "./components/**/*.{js,ts,jsx,tsx}",
   ],
   theme: {
-    extend: {},
+    extend: {
+      colors: {
+        brandRed: '#dc2626',
+        darkBg: '#050505',
+        cardBg: '#0f0f11',
+      }
+    },
   },
   plugins: [],
 }
