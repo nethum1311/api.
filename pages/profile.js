@@ -19,9 +19,7 @@ export default function Profile() {
     else router.push('/login');
   }, [router]);
 
-  // SWR පාවිච්චි කරලා තත්පර 5න් 5ට ලයිව් ඩේටා ගන්නවා
   const { data: liveUser } = useSWR(localUser ? `/api/auth/me?apiKey=${localUser.apiKey}` : null, fetcher, { refreshInterval: 5000 });
-
   const user = liveUser || localUser;
 
   const copyToClipboard = (text) => {
@@ -31,7 +29,6 @@ export default function Profile() {
   };
 
   if (!user) return null;
-
   const referralLink = `https://api.shaggytech.online/login?ref=${user.username}`;
 
   return (
@@ -43,8 +40,9 @@ export default function Profile() {
           <div className="absolute top-0 right-0 w-64 h-64 bg-red-500/10 rounded-full blur-[80px]"></div>
           
           <div className="flex items-center gap-6 mb-8 relative z-10">
-            <div className="w-20 h-20 bg-gradient-to-br from-red-600 to-red-900 rounded-2xl flex items-center justify-center text-3xl font-bold shadow-lg shadow-red-500/20">
-              {user.username.charAt(0).toUpperCase()}
+            {/* මෙතන ප්‍රොෆයිල් ලෝගෝ එක 360 කැරකෙනවා */}
+            <div className="w-20 h-20 bg-gradient-to-br from-red-600 to-red-900 rounded-2xl flex items-center justify-center text-3xl font-bold shadow-[0_0_20px_rgba(239,68,68,0.4)] animate-spin-360">
+              <span className="animate-none">{user.username.charAt(0).toUpperCase()}</span>
             </div>
             <div>
               <h1 className="text-3xl font-bold">{user.username}</h1>
@@ -55,19 +53,19 @@ export default function Profile() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 relative z-10">
-            <div className="bg-black/40 border border-gray-800 p-5 rounded-2xl">
+            <div className="bg-black/40 border border-gray-800 p-5 rounded-2xl hover:border-red-500/30 transition-colors">
               <div className="flex items-center gap-2 text-gray-400 mb-3">
                 <Key size={18} /> Your API Key
               </div>
               <div className="flex justify-between items-center bg-[#0a0a0a] p-3 rounded-xl border border-gray-800">
                 <code className="text-red-400 text-sm truncate mr-2">{user.apiKey}</code>
-                <button onClick={() => copyToClipboard(user.apiKey)} className="text-gray-400 hover:text-white bg-gray-800 p-2 rounded-lg transition-colors">
+                <button onClick={() => copyToClipboard(user.apiKey)} className="text-gray-400 hover:text-white bg-gray-800 p-2 rounded-lg transition-colors btn-press">
                   {copied ? <CheckCircle2 size={16} className="text-green-500"/> : <Copy size={16} />}
                 </button>
               </div>
             </div>
 
-            <div className="bg-black/40 border border-gray-800 p-5 rounded-2xl">
+            <div className="bg-black/40 border border-gray-800 p-5 rounded-2xl hover:border-red-500/30 transition-colors">
               <div className="flex items-center gap-2 text-gray-400 mb-3">
                 <Users size={18} /> Remaining Requests (Live)
               </div>
@@ -86,7 +84,7 @@ export default function Profile() {
             
             <div className="flex justify-between items-center bg-black/50 p-3 rounded-xl border border-gray-800">
               <code className="text-red-300 text-sm truncate mr-2">{referralLink}</code>
-              <button onClick={() => copyToClipboard(referralLink)} className="text-white bg-red-600 hover:bg-red-500 px-4 py-2 rounded-lg text-sm font-semibold transition-colors">
+              <button onClick={() => copyToClipboard(referralLink)} className="text-white bg-red-600 hover:bg-red-500 px-4 py-2 rounded-lg text-sm font-semibold transition-colors btn-press">
                 Copy Link
               </button>
             </div>
