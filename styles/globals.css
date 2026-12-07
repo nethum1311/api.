@@ -9,34 +9,29 @@ body {
   color: #ffffff;
   font-family: 'Inter', sans-serif;
   overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent; /* මොබයිල් එකේ බටන් එබුවම නිල් පාට එක එන එක නවත්තන්න */
 }
 
-/* -- ස්ලෝ ඇනිමේෂන්ස් (Slow Animations) -- */
+/* ස්ලෝ ඇනිමේෂන්ස් */
 @keyframes slow-float {
   0%, 100% { transform: translateY(0px) scale(1); }
   50% { transform: translateY(-20px) scale(1.05); }
 }
-.animate-slow-float {
-  animation: slow-float 12s ease-in-out infinite;
-}
+.animate-slow-float { animation: slow-float 12s ease-in-out infinite; }
 
 @keyframes slow-spin {
   from { transform: rotate(0deg); }
   to { transform: rotate(360deg); }
 }
-.animate-slow-spin {
-  animation: slow-spin 25s linear infinite;
-}
+.animate-slow-spin { animation: slow-spin 25s linear infinite; }
 
 @keyframes glow-pulse {
   0%, 100% { box-shadow: 0 0 20px rgba(220, 38, 38, 0.2); }
   50% { box-shadow: 0 0 40px rgba(220, 38, 38, 0.6); }
 }
-.animate-glow {
-  animation: glow-pulse 4s ease-in-out infinite;
-}
+.animate-glow { animation: glow-pulse 4s ease-in-out infinite; }
 
-/* -- ග්ලාස් (Glass) එෆෙක්ට්ස් -- */
+/* ග්ලාස් එෆෙක්ට්ස් */
 .glass-panel {
   background: rgba(15, 15, 17, 0.6);
   backdrop-filter: blur(20px);
@@ -52,8 +47,11 @@ body {
   border-bottom: 1px solid rgba(255, 255, 255, 0.05);
 }
 
-/* Scrollbar */
-::-webkit-scrollbar { width: 6px; }
-::-webkit-scrollbar-track { background: #050505; }
-::-webkit-scrollbar-thumb { background: #333; border-radius: 10px; }
-::-webkit-scrollbar-thumb:hover { background: #dc2626; }
+/* බටන් එබුවම ඇතුලට යන එෆෙක්ට් එක */
+.btn-press {
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.btn-press:active {
+  transform: scale(0.94); /* එබුවම පොඩි වෙනවා */
+  filter: brightness(0.8); /* එබුවම ටිකක් අඳුරු වෙනවා */
+}
