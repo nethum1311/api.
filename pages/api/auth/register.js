@@ -1,10 +1,33 @@
 import clientPromise from '../../../lib/db';
 import bcrypt from 'bcryptjs';
 import crypto from 'crypto';
+import axios from 'axios';
+import { TURNSTILE_SECRET_KEY } from '../../../config';
+
+async function verifyTurnstile(token) {
+  try {
+    const res = await axios.post(
+      'https://challenges.cloudflare.com/turnstile/v0/siteverify',
+      new URLSearchParams({
+        secret: TURNSTILE_SECRET_KEY,
+        response: token,
+      }).toString(),
+      { headers: { 'Content-Type': 'application/x-www-form-urlencoded' } }
+    );
+    return res.data.success;
+  } catch (error) {
+    return false;
+  }
+}
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).end();
-  const { username, email, password, refCode } = req.body;
+  const { username, email, password, refCode, turnstileToken } = req.body;
+
+  // 1. Cloudflare Token එක චෙක් කිරීම
+  if (!turnstileToken) return res.status(400).json({ error: "Security verification missing." });
+  const isHuman = await verifyTurnstile(turnstileToken);
+  if (!isHuman) return res.status(400).json({ error: "Security verification failed. Please try again." });
 
   if (!username || !password || !email) return res.status(400).json({ error: "Required fields missing" });
 
@@ -30,6 +53,7 @@ export default async function handler(req, res) {
       password: hashedPassword, 
       apiKey, 
       requestsRemaining: 150, 
+      totalRequests: 0, 
       referredBy: refCode || null, 
       createdAt: new Date()
     });
