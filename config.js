@@ -12,7 +12,7 @@ export const TURNSTILE_SECRET_KEY = "0x4AAAAAAFk2bIsZD9LuGnEfRhfT-2mZKa0";
 
 
 // Email Setup
-export const RESEND_API_KEY = "re_D8TJ3cCB_2KVkVCm5vYwjhBKwS3ervU1P"; // Resend එකෙන් ගන්න
+export const RESEND_API_KEY = process.env.RESEND_API_KEY; 
 export const EMAIL_FROM = "SHAGGY API <email.shaggytech.online>"; // ඩොමේන් එක verify කරාම වෙනස් කරන්න
 export const SITE_NAME = "SHAGGY API";
 export const SITE_DOMAIN = "api.shaggytech.online";
