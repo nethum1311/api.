@@ -57,8 +57,7 @@ export default function Docs() {
   const [loading, setLoading] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   
-  // Modal Tabs State
-  const [activeTab, setActiveTab] = useState('response'); // 'response', 'curl', 'fetch'
+  const [activeTab, setActiveTab] = useState('response'); 
   const [copiedType, setCopiedType] = useState(null); 
 
   const handleTryLive = (api) => {
@@ -98,13 +97,8 @@ export default function Docs() {
     return `${domain}/api/proxy${selectedApi.path}?${queryParams}`;
   };
 
-  const getCurl = () => {
-    return `curl -X GET "${getLiveUrl()}"`;
-  };
-
-  const getFetch = () => {
-    return `fetch("${getLiveUrl()}")\n  .then(response => response.json())\n  .then(data => console.log(data))\n  .catch(error => console.error(error));`;
-  };
+  const getCurl = () => `curl -X GET "${getLiveUrl()}"`;
+  const getFetch = () => `fetch("${getLiveUrl()}")\n  .then(response => response.json())\n  .then(data => console.log(data))\n  .catch(error => console.error(error));`;
 
   const handleCopy = (text, type) => {
     navigator.clipboard.writeText(text);
@@ -191,60 +185,63 @@ export default function Docs() {
             </div>
             
             {/* Modal Body */}
-            <div className="flex flex-col md:flex-row flex-1 overflow-hidden h-full">
+            <div className="flex flex-col md:flex-row flex-1 overflow-y-auto md:overflow-hidden h-full">
               
-              {/* Left Side: Inputs */}
-              <div className="w-full md:w-1/2 p-6 overflow-y-auto custom-scrollbar border-b md:border-b-0 md:border-r border-white/5">
-                
-                {/* URL Box */}
-                <div className="mb-6">
-                  <label className="block text-xs font-bold text-gray-400 mb-2">REQUEST URL</label>
-                  <div className="bg-black/60 border border-gray-800 rounded-xl p-3 flex flex-col gap-3 group hover:border-red-500/30 transition-colors">
-                    <code className="text-cyan-400 text-[11px] break-all font-mono leading-relaxed">
-                      {getLiveUrl() || "Please login to generate URL"}
-                    </code>
-                    <button onClick={() => handleCopy(getLiveUrl(), 'url')} className="self-end bg-[#1a1a20] hover:bg-[#25252a] border border-gray-700 text-gray-300 text-xs font-bold py-1.5 px-4 rounded-lg flex items-center gap-2 btn-press transition-colors">
-                      {copiedType === 'url' ? <CheckCircle2 size={14} className="text-green-500"/> : <Copy size={14} />} 
-                      {copiedType === 'url' ? 'Copied!' : 'Copy'}
-                    </button>
-                  </div>
-                </div>
-
-                {/* Parameters */}
-                <div className="space-y-4 mb-6">
-                  <label className="block text-xs font-bold text-gray-400 mb-2">PARAMETERS</label>
-                  {selectedApi.params.map((param) => (
-                    <div key={param.name}>
-                      <label className="block text-xs font-semibold text-gray-400 mb-1">
-                        {param.name} <span className="text-red-500">*</span>
-                      </label>
-                      <input type="text" value={inputValues[param.name] || ''} 
-                        className="w-full bg-black/60 border border-gray-800 rounded-lg p-3 text-sm text-gray-200 focus:border-red-500 outline-none transition-colors font-mono"
-                        onChange={(e) => setInputValues({...inputValues, [param.name]: e.target.value})}
-                      />
+              {/* Left Side: Inputs (හැමතිස්සෙම පේනවා) */}
+              <div className="w-full md:w-1/2 p-6 flex flex-col border-b md:border-b-0 md:border-r border-white/5">
+                <div className="flex-1 overflow-y-auto custom-scrollbar pr-2">
+                  {/* URL Box */}
+                  <div className="mb-6">
+                    <label className="block text-xs font-bold text-gray-400 mb-2">REQUEST URL</label>
+                    <div className="bg-black/60 border border-gray-800 rounded-xl p-3 flex flex-col gap-3">
+                      <code className="text-cyan-400 text-[11px] break-all font-mono leading-relaxed">
+                        {getLiveUrl() || "Please login to generate URL"}
+                      </code>
+                      <button onClick={() => handleCopy(getLiveUrl(), 'url')} className="self-end bg-[#1a1a20] hover:bg-[#25252a] border border-gray-700 text-gray-300 text-xs font-bold py-1.5 px-4 rounded-lg flex items-center gap-2 btn-press transition-colors">
+                        {copiedType === 'url' ? <CheckCircle2 size={14} className="text-green-500"/> : <Copy size={14} />} 
+                        {copiedType === 'url' ? 'Copied!' : 'Copy'}
+                      </button>
                     </div>
-                  ))}
-                </div>
+                  </div>
 
-                {/* API Key */}
-                <div className="mb-6">
-                  <label className="block text-xs font-bold text-gray-400 mb-2">API KEY (AUTO)</label>
-                  <div className="relative">
-                    <input type="text" readOnly value={user ? user.apiKey : "Please login"} 
-                      className={`w-full bg-black/60 border border-gray-800 rounded-lg p-3 text-sm outline-none font-mono ${user ? 'text-red-400' : 'text-red-600'}`} />
-                    {user && <CheckCircle2 size={16} className="absolute right-3 top-3 text-green-500" />}
+                  {/* Parameters */}
+                  <div className="space-y-4 mb-6">
+                    <label className="block text-xs font-bold text-gray-400 mb-2">PARAMETERS</label>
+                    {selectedApi.params.map((param) => (
+                      <div key={param.name}>
+                        <label className="block text-xs font-semibold text-gray-400 mb-1">
+                          {param.name} <span className="text-red-500">*</span>
+                        </label>
+                        <input type="text" value={inputValues[param.name] || ''} 
+                          className="w-full bg-black/60 border border-gray-800 rounded-lg p-3 text-sm text-gray-200 focus:border-red-500 outline-none transition-colors font-mono"
+                          onChange={(e) => setInputValues({...inputValues, [param.name]: e.target.value})}
+                        />
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* API Key */}
+                  <div className="mb-6">
+                    <label className="block text-xs font-bold text-gray-400 mb-2">API KEY (AUTO)</label>
+                    <div className="relative">
+                      <input type="text" readOnly value={user ? user.apiKey : "Please login"} 
+                        className={`w-full bg-black/60 border border-gray-800 rounded-lg p-3 text-sm outline-none font-mono ${user ? 'text-red-400' : 'text-red-600'}`} />
+                      {user && <CheckCircle2 size={16} className="absolute right-3 top-3 text-green-500" />}
+                    </div>
                   </div>
                 </div>
 
-                {/* Action Button */}
-                <button onClick={sendRequest} disabled={loading || !user} 
-                  className="w-full bg-gradient-to-r from-red-700 to-red-500 hover:from-red-600 hover:to-red-400 text-white font-bold py-3.5 rounded-xl flex items-center justify-center gap-2 transition-all btn-press shadow-[0_0_20px_rgba(220,38,38,0.3)] disabled:opacity-50">
-                  {loading ? <Loader2 className="animate-spin" size={20} /> : <Play size={20} />} Send Request
-                </button>
+                {/* Action Button (මෙතන තමයි අර මිසින් වෙච්ච එක තියෙන්නේ) */}
+                <div className="pt-4 mt-auto">
+                  <button onClick={sendRequest} disabled={loading || !user} 
+                    className="w-full bg-gradient-to-r from-red-700 to-red-500 hover:from-red-600 hover:to-red-400 text-white font-bold py-3.5 rounded-xl flex items-center justify-center gap-2 transition-all btn-press shadow-[0_0_20px_rgba(220,38,38,0.3)] disabled:opacity-50">
+                    {loading ? <Loader2 className="animate-spin" size={20} /> : <Play size={20} />} Send Request
+                  </button>
+                </div>
               </div>
 
               {/* Right Side: Code & Response */}
-              <div className="w-full md:w-1/2 p-6 bg-[#050505] flex flex-col h-[450px] md:h-auto">
+              <div className="w-full md:w-1/2 p-6 bg-[#050505] flex flex-col h-[400px] md:h-auto">
                 
                 {/* Tabs */}
                 <div className="flex gap-2 mb-4 bg-[#0f0f11] p-1 rounded-xl border border-white/5 shrink-0">
@@ -262,14 +259,12 @@ export default function Docs() {
                 {/* Content Area */}
                 <div className="flex-1 relative rounded-xl border border-white/5 bg-black/50 overflow-hidden">
                   
-                  {/* Copy Button for Code Tabs */}
                   {activeTab !== 'response' && (
                     <button onClick={() => handleCopy(activeTab === 'curl' ? getCurl() : getFetch(), activeTab)} className="absolute top-3 right-3 bg-white/10 hover:bg-white/20 text-white p-2 rounded-lg btn-press z-10 backdrop-blur-md">
                       {copiedType === activeTab ? <CheckCircle2 size={16} className="text-green-500"/> : <Copy size={16} />}
                     </button>
                   )}
 
-                  {/* Response Tab */}
                   {activeTab === 'response' && (
                     <div className="absolute inset-0 overflow-auto custom-scrollbar p-4">
                       {loading ? (
@@ -293,7 +288,6 @@ export default function Docs() {
                     </div>
                   )}
 
-                  {/* cURL Tab */}
                   {activeTab === 'curl' && (
                     <div className="absolute inset-0 overflow-auto custom-scrollbar p-4">
                       <pre className="text-cyan-400 text-xs font-mono leading-relaxed whitespace-pre-wrap">
@@ -302,7 +296,6 @@ export default function Docs() {
                     </div>
                   )}
 
-                  {/* fetch Tab */}
                   {activeTab === 'fetch' && (
                     <div className="absolute inset-0 overflow-auto custom-scrollbar p-4">
                       <pre className="text-yellow-400 text-xs font-mono leading-relaxed whitespace-pre-wrap">
