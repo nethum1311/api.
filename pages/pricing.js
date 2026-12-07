@@ -1,22 +1,66 @@
-import Navbar from '../components/Navbar';
-import { X, Zap, User, Mail, Tag, CreditCard, Upload, Send } from 'lucide-react';
 import { useState } from 'react';
+import Navbar from '../components/Navbar';
+import Sidebar from '../components/Sidebar';
+import { X, Zap, User, Mail, Tag, CreditCard, Upload, Send } from 'lucide-react';
+import axios from 'axios';
+import { useAuth } from '../context/AuthContext';
 
 const packages = [
   { id: 1, name: 'Starter Pack', reqs: '2,000', price: 200, desc: 'Perfect for testing' },
-  { id: 2, name: 'Pro Plan', reqs: '5,000', price: 1500, desc: 'For serious developers', popular: true },
-  { id: 3, name: 'Ultimate Plan', reqs: 'Unlimited', price: 7000, desc: 'No limits, max speed' },
+  { id: 2, name: 'Pro Plan', reqs: '5,000', price: 400, desc: 'For serious developers', popular: true },
+  { id: 3, name: 'Ultimate Plan', reqs: 'Unlimited (30 Days)', price: 700, desc: 'No limits, max speed' },
 ];
 
 export default function Pricing() {
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const { user } = useAuth();
   const [selectedPackage, setSelectedPackage] = useState(null);
   const [paymentMethod, setPaymentMethod] = useState('ezcash');
+  const [receipt, setReceipt] = useState(null);
+  const [loading, setLoading] = useState(false);
+
+  // Image Upload Handler
+  const handleFileChange = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setReceipt(reader.result); // Base64 string
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!receipt) return alert("Please upload the payment receipt!");
+    
+    setLoading(true);
+    const formData = new FormData(e.target);
+    
+    try {
+      await axios.post('/api/orders', {
+        name: formData.get('name'),
+        email: formData.get('email'),
+        packageName: selectedPackage.name,
+        price: selectedPackage.price,
+        paymentMethod: paymentMethod,
+        receiptBase64: receipt
+      });
+      alert("Order submitted successfully! Admin will verify it soon.");
+      setSelectedPackage(null);
+    } catch (error) {
+      alert("Something went wrong. Please try again.");
+    }
+    setLoading(false);
+  };
 
   return (
     <div className="min-h-screen bg-[#050505] text-white font-sans pb-20 relative overflow-hidden">
-      <Navbar />
+      <Sidebar isOpen={isSidebarOpen} setIsOpen={setIsSidebarOpen} />
+      <Navbar toggleSidebar={() => setIsSidebarOpen(true)} />
       
-      <main className="pt-32 px-4 max-w-5xl mx-auto relative z-10">
+      <main className="lg:ml-[280px] pt-24 px-4 max-w-5xl mx-auto relative z-10">
         <div className="text-center mb-12">
           <h1 className="text-4xl font-extrabold mb-4">Upgrade Your Limits</h1>
           <p className="text-gray-400">Choose a package that fits your needs.</p>
@@ -35,23 +79,20 @@ export default function Pricing() {
                 <li className="flex items-center gap-2"><span className="text-red-500">✓</span> 24/7 Support</li>
               </ul>
               <button onClick={() => setSelectedPackage(pkg)} className="w-full bg-red-600 hover:bg-red-500 text-white font-bold py-3 rounded-xl transition-all btn-press">
-                Select Package
+                Buy Now
               </button>
             </div>
           ))}
         </div>
       </main>
 
-      {/* PAYMENT MODAL (ෆොටෝ එකේ තියෙන විදියටම) */}
+      {/* PAYMENT MODAL */}
       {selectedPackage && (
         <div className="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 z-[100]">
           <div className="glass-panel w-full max-w-lg rounded-3xl overflow-hidden shadow-2xl relative border border-white/10">
             
-            {/* Header */}
             <div className="bg-gradient-to-r from-red-900/40 to-transparent p-6 border-b border-white/5 relative">
-              <button onClick={() => setSelectedPackage(null)} className="absolute top-6 right-6 text-gray-400 hover:text-white btn-press">
-                <X size={20}/>
-              </button>
+              <button onClick={() => setSelectedPackage(null)} className="absolute top-6 right-6 text-gray-400 hover:text-white btn-press"><X size={20}/></button>
               <div className="flex items-center gap-3 mb-2">
                 <div className="bg-red-600 p-2 rounded-xl shadow-[0_0_15px_rgba(220,38,38,0.5)]"><Zap size={20} className="text-white"/></div>
                 <span className="text-red-500 text-xs font-bold tracking-widest uppercase">Subscribe Order</span>
@@ -60,7 +101,6 @@ export default function Pricing() {
             </div>
 
             <div className="p-6 max-h-[75vh] overflow-y-auto custom-scrollbar">
-              {/* Amount */}
               <div className="bg-black/60 border border-white/10 rounded-2xl p-5 flex justify-between items-center mb-6">
                 <div>
                   <p className="text-gray-500 text-xs font-semibold tracking-wider mb-1">TOTAL TO PAY</p>
@@ -71,16 +111,15 @@ export default function Pricing() {
                 </div>
               </div>
 
-              {/* Form */}
-              <form className="space-y-4">
+              <form onSubmit={handleSubmit} className="space-y-4">
                 <div>
                   <label className="flex items-center gap-2 text-xs font-semibold text-gray-400 mb-1"><User size={14}/> NAME</label>
-                  <input type="text" placeholder="Your Name" className="w-full bg-black/50 border border-gray-800 rounded-xl p-3 text-sm focus:border-red-500 outline-none transition-colors" required />
+                  <input name="name" type="text" defaultValue={user?.username} className="w-full bg-black/50 border border-gray-800 rounded-xl p-3 text-sm focus:border-red-500 outline-none transition-colors" required />
                 </div>
 
                 <div>
                   <label className="flex items-center gap-2 text-xs font-semibold text-gray-400 mb-1"><Mail size={14}/> EMAIL OR CONTACT NUMBER</label>
-                  <input type="text" placeholder="Your Email" className="w-full bg-black/50 border border-gray-800 rounded-xl p-3 text-sm focus:border-red-500 outline-none transition-colors" required />
+                  <input name="email" type="text" defaultValue={user?.email} className="w-full bg-black/50 border border-gray-800 rounded-xl p-3 text-sm focus:border-red-500 outline-none transition-colors" required />
                 </div>
 
                 <div>
@@ -91,7 +130,6 @@ export default function Pricing() {
                   </div>
                 </div>
 
-                {/* PAYMENT METHODS (Ez Cash සහ Dialog Reload විතරයි) */}
                 <div>
                   <label className="flex items-center gap-2 text-xs font-semibold text-gray-400 mb-2"><CreditCard size={14}/> PAYMENT METHOD</label>
                   <div className="grid grid-cols-2 gap-3">
@@ -114,15 +152,16 @@ export default function Pricing() {
 
                 <div>
                   <label className="flex items-center gap-2 text-xs font-semibold text-gray-400 mb-2"><Upload size={14}/> PAYMENT RECEIPT</label>
-                  <div className="border border-dashed border-gray-700 bg-black/30 rounded-xl p-5 flex flex-col items-center justify-center text-center cursor-pointer hover:border-red-500/50 transition-colors btn-press">
+                  <label className="border border-dashed border-gray-700 bg-black/30 rounded-xl p-5 flex flex-col items-center justify-center text-center cursor-pointer hover:border-red-500/50 transition-colors btn-press w-full">
+                    <input type="file" accept="image/*" className="hidden" onChange={handleFileChange} required />
                     <div className="bg-gray-800 p-2 rounded-lg mb-2"><Upload size={20} className="text-gray-400"/></div>
-                    <p className="text-sm text-gray-300 font-medium">Upload payment proof (image)</p>
+                    <p className="text-sm text-gray-300 font-medium">{receipt ? 'Receipt Uploaded!' : 'Upload payment proof (image)'}</p>
                     <p className="text-xs text-gray-600 mt-1">PNG · JPG · WEBP</p>
-                  </div>
+                  </label>
                 </div>
 
-                <button type="submit" className="w-full bg-gradient-to-r from-red-700 to-red-500 hover:from-red-600 hover:to-red-400 text-white font-bold py-3.5 rounded-xl mt-2 transition-all flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(220,38,38,0.3)] btn-press">
-                  <Send size={18}/> Submit Order
+                <button type="submit" disabled={loading} className="w-full bg-gradient-to-r from-red-700 to-red-500 hover:from-red-600 hover:to-red-400 text-white font-bold py-3.5 rounded-xl mt-2 transition-all flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(220,38,38,0.3)] btn-press">
+                  {loading ? 'Submitting...' : <><Send size={18}/> Submit Order</>}
                 </button>
               </form>
             </div>
