@@ -16,7 +16,6 @@ export default async function handler(req, res) {
     
     if (!user) return res.status(404).json({ error: "User not found" });
 
-    // මේ ඩේටා ටික තමයි ෆ්‍රන්ට් එන්ඩ් එකට යන්නේ
     res.status(200).json({ 
       username: user.username, 
       email: user.email, 
