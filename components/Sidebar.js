@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { useRouter } from 'next/router';
-import { Home, Book, Activity, Cpu, ShoppingBag, LogOut, X, Shield, LogIn } from 'lucide-react';
+import { Home, Book, Activity, Cpu, ShoppingBag, LogOut, X, Shield, LogIn, AlertTriangle } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
 export default function Sidebar({ isOpen, setIsOpen }) {
@@ -13,6 +13,7 @@ export default function Sidebar({ isOpen, setIsOpen }) {
     { name: 'Live Logs', icon: Activity, path: '/logs' },
     { name: 'Telemetry', icon: Cpu, path: '/telemetry' },
     { name: 'Request Shop', icon: ShoppingBag, path: '/pricing' },
+    { name: 'Report Error', icon: AlertTriangle, path: '/report' }, // අලුත් ලින්ක් එක
   ];
 
   return (
@@ -54,7 +55,6 @@ export default function Sidebar({ isOpen, setIsOpen }) {
           )}
         </div>
 
-        {/* මෙතන තමයි Login Button එක පේන්නේ */}
         <div className="p-4 border-t border-white/5">
           {loading ? (
             <div className="text-center text-gray-500 text-sm">Checking login...</div>
