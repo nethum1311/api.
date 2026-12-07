@@ -24,7 +24,7 @@ export default function MyApp({ Component, pageProps }) {
   const [initialLoading, setInitialLoading] = useState(true);
 
   useEffect(() => {
-    const timer = setTimeout(() => setInitialLoading(false), 2500); // තත්පර 2.5ක් ලෝඩ් වෙනවා
+    const timer = setTimeout(() => setInitialLoading(false), 2500); 
     return () => clearTimeout(timer);
   }, []);
 
