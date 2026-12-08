@@ -14,7 +14,7 @@ app.post('/send-otp', async (req, res) => {
   const { email, code } = req.body;
   try {
     await resend.emails.send({
-      from: 'SHAGGY API <onboarding@resend.dev>',
+      from: 'SHAGGY API noreply@email.shaggytech.online',
       to: email,
       subject: 'Your Verification Code - SHAGGY API',
       html: `<div style="padding: 20px; font-family: sans-serif;"><h2>Your Code: <b>${code}</b></h2></div>`
