@@ -6,7 +6,7 @@ export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).end();
   const { pin } = req.body;
 
-  // PIN එක Base64 කරලා තියෙන්නේ (25/04/2011 = MjUvMDQvMjAxMQ==)
+  // PIN එක Base64 කරලා තියෙන්නේ (ලොග් වෙන්න දෙන්නෑ උබට කැරි පොන්නයෝ = MjUvMDQvMjAxMQ==)
   if (pin !== atob('MjUvMDQvMjAxMQ==')) {
     return res.status(401).json({ error: "Access Denied. Invalid PIN." });
   }
