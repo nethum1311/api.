@@ -18,6 +18,7 @@ export default function AdminPanel() {
   const [search, setSearch] = useState('');
 
   useEffect(() => {
+    // Role එක 'admin' නෙවෙයි නම් අල්ලලා එළියට දානවා
     if (!loading && (!user || user.role !== 'admin')) {
       router.push('/dashboard');
     }
@@ -57,7 +58,6 @@ export default function AdminPanel() {
     } catch (error) { alert("Failed"); }
   };
 
-  // අලුතෙන් එකතු කළ Force Logout එක
   const handleForceLogout = async (userId) => {
     if (!confirm("Are you sure you want to force logout this user?")) return;
     try {
