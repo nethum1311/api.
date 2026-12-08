@@ -33,11 +33,15 @@ const apiEndpoints = [
   { site: 'sinhalacartoons', type: 'tvshow', name: 'SinhalaCartoons TV Show', path: '/sinhalacartoons/tvshow', params: [{ name: 'url', defaultValue: 'https://sinhalacartoons.com/ben-10-omniverse-season-8/' }, { name: 'ep', defaultValue: '1' }] },
   { site: 'sinhalacartoons', type: 'dl', name: 'SinhalaCartoons Download', path: '/sinhalacartoons/dl', params: [{ name: 'url', defaultValue: 'https://sinhalacartoons.com/the-bad-guys-2-sinhala-dubbed/' }] },
 
-  // Facebook V3 (Supun API)
+  // Facebook & AI
   { site: 'api/download/facebook', type: 'dl', name: 'Facebook Download V3', path: '/api/download/facebook/dl', params: [{ name: 'url', defaultValue: 'https://www.facebook.com/facebook/videos/10153231379946729/' }] },
-  
-  // AI (Supun API)
   { site: 'api/ai/ai', type: 'openai', name: 'Open AI Chat', path: '/api/ai/ai/openai', params: [{ name: 'q', defaultValue: 'Hi' }] },
+
+  // Pastpapers (අලුතෙන් එකතු කළා)
+  { site: 'api/pastpapers', type: 'pastpapers-lk', name: 'Pastpaper Lk Search', path: '/api/pastpapers/pastpapers-lk/search', params: [{ name: 'q', defaultValue: 'Ict' }] },
+  { site: 'api/pastpapers', type: 'pastpapers-lk', name: 'Pastpapers Details', path: '/api/pastpapers/pastpapers-lk/details', params: [{ name: 'url', defaultValue: 'https://pastpaper.lk/a-l/advanced-level-ict-2019-past-paper/' }] },
+  { site: 'api/pastpapers', type: 'pastpapers', name: 'Pastpaper Wiki Search', path: '/api/pastpapers/pastpapers/search', params: [{ name: 'q', defaultValue: 'Ict' }] },
+  { site: 'api/pastpapers', type: 'pastpapers', name: 'Pastpaper Wiki Download', path: '/api/pastpapers/pastpapers/dl', params: [{ name: 'url', defaultValue: 'https://pastpapers.wiki/2025-grade-11-ict-2nd-term-test-paper-north-western-province/' }] },
 
   // TikTok
   { site: 'api/tiktok', type: 'dl', name: 'TikTok Download', path: '/api/tiktok/dl', params: [{ name: 'url', defaultValue: 'https://www.tiktok.com/@tiktok/video/7106594312292453675' }] },
@@ -46,8 +50,6 @@ const apiEndpoints = [
   // YouTube
   { site: 'api/yt', type: 'search', name: 'YouTube Search', path: '/api/yt/search', params: [{ name: 'q', defaultValue: 'sinhala song' }, { name: 'limit', defaultValue: '10' }] },
   { site: 'api', type: 'ytmp3', name: 'YouTube MP3', path: '/api/ytmp3', params: [{ name: 'url', defaultValue: 'https://youtu.be/q3QcfUL3O2c' }] },
-  
-  // YouTube MP4
   { site: 'api/download/ytmp4', type: 'dl', name: 'Youtube Mp4 Download', path: '/api/download/ytmp4/dl', params: [{ name: 'url', defaultValue: 'https://youtu.be/rQ56DAQRhNs' }, { name: 'quality', defaultValue: '240p' }] },
 ];
 
