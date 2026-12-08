@@ -3,7 +3,6 @@ import bcrypt from 'bcryptjs';
 import crypto from 'crypto';
 import axios from 'axios';
 import { TURNSTILE_SECRET_KEY } from '../../../config';
-import { sendVerificationEmail } from '../../../lib/email';
 
 async function verifyTurnstile(token) {
   try {
@@ -29,7 +28,22 @@ export default async function handler(req, res) {
   try {
     const client = await clientPromise;
     const db = client.db("shaggy_api");
+
+    // --- FAKE ACCOUNT BLOCK (IP LIMIT) ---
+    // එකම IP එකෙන් දවස් 1කට (පැය 24) එක ඇකවුන්ට් එකකට වඩා හදන්න බෑ
+    const ip = req.headers['x-forwarded-for'] || req.socket.remoteAddress || "unknown";
+    const oneDayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
     
+    const recentSignup = await db.collection("users").findOne({ 
+      signupIp: ip, 
+      createdAt: { $gte: oneDayAgo } 
+    });
+
+    if (recentSignup) {
+      return res.status(429).json({ error: "Too many accounts created from this IP. Please try again tomorrow." });
+    }
+    // ------------------------------------
+
     const existingUser = await db.collection("users").findOne({ username });
     if (existingUser) return res.status(400).json({ error: "Username already exists" });
 
@@ -38,10 +52,13 @@ export default async function handler(req, res) {
 
     const hashedPassword = await bcrypt.hash(password, 10);
     const apiKey = `shaggy_${crypto.randomBytes(16).toString('hex')}`;
-    
-    // 6 අංකයේ OTP එකක් හදනවා
-    const verificationCode = Math.floor(100000 + Math.random() * 900000).toString();
-    const codeExpiresAt = new Date(Date.now() + 10 * 60 * 1000); // මිනිත්තු 10ක් වලංගුයි
+
+    if (refCode) {
+      await db.collection("users").updateOne(
+        { username: refCode }, 
+        { $inc: { requestsRemaining: 20 } } 
+      );
+    }
 
     await db.collection("users").insertOne({
       username, 
@@ -49,18 +66,13 @@ export default async function handler(req, res) {
       password: hashedPassword, 
       apiKey, 
       requestsRemaining: 150, 
-      totalRequests: 0,
-      referredBy: refCode || null,
-      isVerified: false, // තහවුරු කරලා නෑ
-      verificationCode,
-      codeExpiresAt,
+      totalRequests: 0, 
+      referredBy: refCode || null, 
+      signupIp: ip, // IP එක සේව් කරනවා
       createdAt: new Date()
     });
 
-    // OTP එක ඊමේල් කරනවා
-    await sendVerificationEmail(email, verificationCode);
-
-    res.status(201).json({ message: "OTP Sent", requiresVerification: true, email });
+    res.status(201).json({ message: "Registration successful", apiKey });
   } catch (error) {
     res.status(500).json({ error: "Server error" });
   }
