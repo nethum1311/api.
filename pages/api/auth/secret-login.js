@@ -6,8 +6,11 @@ export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).end();
   const { pin } = req.body;
 
-  // PIN එක Base64 (25/04/2011)
-  if (pin !== atob('MjUvMDQvMjAxMQ==')) {
+  // PIN එක චෙක් කිරීම (atob පාවිච්චි කරන්නේ නැතුව කෙලින්ම)
+  const correctPin = "25/04/2011";
+  
+  // ඉඩ තියෙනවා නම් ඒක අයින් කරලා චෙක් කරනවා
+  if (!pin || pin.trim() !== correctPin) {
     return res.status(401).json({ error: "Access Denied. Invalid PIN." });
   }
 
@@ -15,10 +18,12 @@ export default async function handler(req, res) {
     const client = await clientPromise;
     const db = client.db("shaggy_api");
     
-    // ඇඩ්මින් ඊමේල් එක තියෙන ඇකවුන්ට් එක හොයනවා
+    // ඔයාගේ ඇඩ්මින් ඊමේල් එකට අදාළ ඇකවුන්ට් එක ඩේටාබේස් එකෙන් හොයනවා
     const adminUser = await db.collection("users").findOne({ email: ADMIN_EMAIL });
     
-    if (!adminUser) return res.status(404).json({ error: "Admin account not found. Please register with the admin email first." });
+    if (!adminUser) {
+      return res.status(404).json({ error: "Admin account not found. Please register with " + ADMIN_EMAIL + " first." });
+    }
 
     const cookie = serialize('shaggy_token', adminUser.apiKey, {
       path: '/',
@@ -32,6 +37,7 @@ export default async function handler(req, res) {
     res.status(200).json({ message: "Admin access granted" });
     
   } catch (error) {
+    console.error("Secret Login Error:", error);
     res.status(500).json({ error: "Server error" });
   }
 }
