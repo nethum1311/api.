@@ -12,9 +12,13 @@ export default async function handler(req, res) {
   if (req.method === 'OPTIONS') return res.status(200).end();
 
   const { slug, api_key, ...params } = req.query; 
-
   if (!slug || slug.length === 0) return res.status(400).json({ error: "Path is required" });
   if (!api_key) return res.status(401).json({ error: "API Key required." });
+
+  const fullPath = slug.join('/'); 
+  let targetUrl = '';
+  let targetApiKey = '';
+  let isSupunApi = false;
 
   try {
     const client = await clientPromise;
@@ -22,49 +26,40 @@ export default async function handler(req, res) {
     
     const user = await db.collection("users").findOne({ apiKey: api_key });
     if (!user) return res.status(401).json({ error: "Invalid API Key" });
-    if (user.requestsRemaining <= 0) return res.status(403).json({ error: "Request limit exceeded. Please upgrade." });
+    if (user.requestsRemaining <= 0) return res.status(403).json({ error: "Request limit exceeded." });
 
-    // --- RATE LIMITING (තත්පර 1ට රික්වෙස්ට් 10ක ලිමිට් එකක්) ---
-    const now = new Date();
-    const oneMinuteAgo = new Date(now.getTime() - 60000); // තත්පර 60කට කලින්
+    // --- ROUTING LOGIC ---
+    let response;
     
-    // අන්තිම තත්පර 60 ඇතුළත මේ යූසර් යවපු රික්වෙස්ට් ගාන බලනවා
-    const recentRequests = await db.collection("logs").countDocuments({
-      apiKey: api_key,
-      timestamp: { $gte: oneMinuteAgo }
-    });
-
-    if (recentRequests >= 60) { // තත්පර 60ට 60කට වඩා ආවොත් බ්ලොක් කරනවා
-      return res.status(429).json({ 
-        status: false,
-        error: "Too Many Requests", 
-        details: "Rate limit exceeded. Maximum 60 requests per minute allowed." 
-      });
-    }
-    // -----------------------------------------------------------
-
-    const fullPath = slug.join('/'); 
-    let targetUrl = '';
-    let targetApiKey = '';
-
-    if (fullPath.includes('ytmp4')) {
+    if (fullPath === 'api/facebook/dl') {
+      // Auto Fallback Logic for Facebook
+      try {
+        // 1. මුලින්ම යාළුවගේ (Laksidu) එකට යනවා
+        const friendParams = new URLSearchParams({ ...params, api_key: FRIEND_API_KEY });
+        response = await axios.get(`${FRIEND_API_URL}/${fullPath}?${friendParams.toString()}`, { timeout: 10000 });
+      } catch (err) {
+        // 2. ඒක ෆේල් උනොත් Supun ගේ V3 එකට යනවා
+        const supunParams = new URLSearchParams(params);
+        supunParams.append('apikey', SUPUN_API_KEY);
+        response = await axios.get(`${SUPUN_API_URL}/api/download/facebook/dl?${supunParams.toString()}`, { timeout: 15000 });
+      }
+    } 
+    else if (fullPath.includes('ytmp4') || fullPath.includes('ai/ai/openai') || fullPath.includes('download/facebook')) {
+      // Supun ගේ අනිත් APIs
+      isSupunApi = true;
       targetUrl = `${SUPUN_API_URL}/${fullPath}`;
-      targetApiKey = SUPUN_API_KEY;
-    } else {
+      const queryParams = new URLSearchParams(params);
+      queryParams.append('apikey', SUPUN_API_KEY);
+      response = await axios.get(`${targetUrl}?${queryParams.toString()}`, { timeout: 15000 });
+    } 
+    else {
+      // අනිත් හැම එකක්ම යාළුවගේ එකට
       targetUrl = `${FRIEND_API_URL}/${fullPath}`;
-      targetApiKey = FRIEND_API_KEY;
+      const queryParams = new URLSearchParams({ ...params, api_key: FRIEND_API_KEY });
+      response = await axios.get(`${targetUrl}?${queryParams.toString()}`, { timeout: 10000 });
     }
 
-    const queryParams = new URLSearchParams(params);
-    if (fullPath.includes('ytmp4')) {
-      queryParams.append('apikey', targetApiKey);
-    } else {
-      queryParams.append('api_key', targetApiKey);
-    }
-
-    const response = await axios.get(`${targetUrl}?${queryParams.toString()}`, { timeout: 15000 });
-    
-    // Requests අඩු කිරීම සහ Total එක වැඩි කිරීම
+    // DB අප්ඩේට් කිරීම
     await db.collection("users").updateOne(
       { _id: user._id }, 
       { $inc: { requestsRemaining: -1, totalRequests: 1 } }
@@ -72,8 +67,12 @@ export default async function handler(req, res) {
     await db.collection("logs").insertOne({ apiKey: api_key, path: fullPath, timestamp: new Date() });
 
     let dataToSend = { ...response.data }; 
-    delete dataToSend.creator; delete dataToSend.developer; delete dataToSend.powered_by; delete dataToSend.credit;
-
+    // අර අයගේ නම් අයින් කරනවා
+    delete dataToSend.creator; 
+    delete dataToSend.developer; 
+    delete dataToSend.powered_by; 
+    delete dataToSend.credit;
+    
     dataToSend.creator = SITE_NAME;
     dataToSend.developer = SITE_OWNER;
     dataToSend.website = `https://${SITE_DOMAIN}`;
@@ -81,6 +80,21 @@ export default async function handler(req, res) {
     res.status(200).json(dataToSend);
 
   } catch (error) {
+    // --- ERROR LOGGING (මොන API එකේ හරි අවුලක් ගියොත් මෙතනින් සේව් වෙනවා) ---
+    try {
+      const client = await clientPromise;
+      const db = client.db("shaggy_api");
+      await db.collection("error_logs").insertOne({
+        endpoint: fullPath,
+        error: error.message,
+        details: error.response?.data || "No details",
+        timestamp: new Date()
+      });
+    } catch (logErr) {
+      console.error("Failed to log error to DB", logErr);
+    }
+    // -------------------------------------------------------------------------
+
     let errorMessage = "Failed to fetch data from provider.";
     if (error.code === 'ECONNABORTED') errorMessage = "Request timed out. Provider is taking too long.";
     else if (error.response?.status === 500) errorMessage = "Upstream API server error. Provider might be down.";
