@@ -33,9 +33,13 @@ const apiEndpoints = [
   { site: 'sinhalacartoons', type: 'tvshow', name: 'SinhalaCartoons TV Show', path: '/sinhalacartoons/tvshow', params: [{ name: 'url', defaultValue: 'https://sinhalacartoons.com/ben-10-omniverse-season-8/' }, { name: 'ep', defaultValue: '1' }] },
   { site: 'sinhalacartoons', type: 'dl', name: 'SinhalaCartoons Download', path: '/sinhalacartoons/dl', params: [{ name: 'url', defaultValue: 'https://sinhalacartoons.com/the-bad-guys-2-sinhala-dubbed/' }] },
 
-  // Facebook & TikTok
-  { site: 'api/facebook', type: 'dl', name: 'Facebook Download V1', path: '/api/facebook/dl', params: [{ name: 'url', defaultValue: 'https://www.facebook.com/share/v/14ySVDL7DRH/' }] },
-  { site: 'api/facebook', type: 'dl', name: 'Facebook Download V2', path: '/api/facebook/dl/v2', params: [{ name: 'url', defaultValue: 'https://www.facebook.com/share/v/14ySVDL7DRH/' }] },
+  // Facebook V3 (Supun API)
+  { site: 'api/download/facebook', type: 'dl', name: 'Facebook Download V3', path: '/api/download/facebook/dl', params: [{ name: 'url', defaultValue: 'https://www.facebook.com/facebook/videos/10153231379946729/' }] },
+  
+  // AI (Supun API)
+  { site: 'api/ai/ai', type: 'openai', name: 'Open AI Chat', path: '/api/ai/ai/openai', params: [{ name: 'q', defaultValue: 'Hi' }] },
+
+  // TikTok
   { site: 'api/tiktok', type: 'dl', name: 'TikTok Download', path: '/api/tiktok/dl', params: [{ name: 'url', defaultValue: 'https://www.tiktok.com/@tiktok/video/7106594312292453675' }] },
   { site: 'api/tiktok', type: 'search', name: 'TikTok Search', path: '/api/tiktok/search', params: [{ name: 'query', defaultValue: 'car' }, { name: 'q', defaultValue: 'car' }, { name: 'count', defaultValue: '5' }] },
 
@@ -43,7 +47,7 @@ const apiEndpoints = [
   { site: 'api/yt', type: 'search', name: 'YouTube Search', path: '/api/yt/search', params: [{ name: 'q', defaultValue: 'sinhala song' }, { name: 'limit', defaultValue: '10' }] },
   { site: 'api', type: 'ytmp3', name: 'YouTube MP3', path: '/api/ytmp3', params: [{ name: 'url', defaultValue: 'https://youtu.be/q3QcfUL3O2c' }] },
   
-  // YouTube MP4 (Default 240p දැම්මා)
+  // YouTube MP4
   { site: 'api/download/ytmp4', type: 'dl', name: 'Youtube Mp4 Download', path: '/api/download/ytmp4/dl', params: [{ name: 'url', defaultValue: 'https://youtu.be/rQ56DAQRhNs' }, { name: 'quality', defaultValue: '240p' }] },
 ];
 
@@ -85,7 +89,7 @@ export default function Docs() {
         mutate(); 
       }
     } catch (error) {
-      setResponse(error.response?.data || { error: "Request failed", details: "Check API endpoint or parameters." });
+      setResponse(error.response?.data || { error: "Request failed" });
     }
     setLoading(false);
   };
@@ -117,7 +121,6 @@ export default function Docs() {
       <Navbar toggleSidebar={() => setIsSidebarOpen(true)} />
 
       <div className="flex-1 lg:ml-[280px] w-full pt-16 lg:pt-0 relative">
-        
         <div className="absolute top-[-10%] left-[-10%] w-[400px] h-[400px] bg-red-600/10 rounded-full blur-[100px] pointer-events-none"></div>
 
         <main className="p-4 md:p-10 max-w-6xl mx-auto relative z-10">
@@ -168,11 +171,10 @@ export default function Docs() {
       {/* API PLAYGROUND MODAL */}
       {selectedApi && (
         <div className="fixed inset-0 bg-black/80 backdrop-blur-md flex items-center justify-center p-2 md:p-4 z-[100]">
-          <div className="bg-[#0a0a0c] w-full max-w-5xl rounded-3xl border border-white/10 shadow-[0_0_50px_rgba(220,38,38,0.15)] flex flex-col h-[90vh] md:h-[85vh] overflow-hidden relative">
+          <div className="bg-[#0a0a0c] w-full max-w-4xl rounded-3xl border border-white/10 shadow-[0_0_50px_rgba(220,38,38,0.15)] flex flex-col max-h-[90vh] md:max-h-[85vh] overflow-hidden relative">
             
             <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-red-500 to-transparent"></div>
 
-            {/* Header */}
             <div className="px-6 py-4 flex items-center justify-between border-b border-white/5 bg-[#0f0f11]/50 shrink-0">
               <div className="flex items-center gap-3">
                 <div className="bg-red-500/20 p-2 rounded-lg"><Code size={18} className="text-red-500"/></div>
@@ -184,13 +186,10 @@ export default function Docs() {
               <button onClick={() => setSelectedApi(null)} className="text-gray-400 hover:text-white bg-white/5 p-2 rounded-xl btn-press transition-colors"><X size={20} /></button>
             </div>
             
-            {/* Modal Body */}
             <div className="flex flex-col md:flex-row flex-1 overflow-hidden">
               
-              {/* Left Side: Inputs (Scrolling එක වෙනම) */}
               <div className="w-full md:w-[45%] flex flex-col border-b md:border-b-0 md:border-r border-white/5 bg-[#0f0f11]/30 h-[50vh] md:h-auto overflow-hidden">
                 <div className="flex-1 overflow-y-auto custom-scrollbar p-6">
-                  {/* URL Box */}
                   <div className="mb-6">
                     <label className="block text-xs font-bold text-gray-400 mb-2">REQUEST URL</label>
                     <div className="bg-black/60 border border-gray-800 rounded-xl p-3 flex flex-col gap-3 group hover:border-red-500/30 transition-colors">
@@ -204,7 +203,6 @@ export default function Docs() {
                     </div>
                   </div>
 
-                  {/* Parameters */}
                   <div className="space-y-4 mb-6">
                     <label className="block text-xs font-bold text-gray-400 mb-2">PARAMETERS</label>
                     {selectedApi.params.map((param) => (
@@ -220,7 +218,6 @@ export default function Docs() {
                     ))}
                   </div>
 
-                  {/* API Key */}
                   <div className="mb-2">
                     <label className="block text-xs font-bold text-gray-400 mb-2">API KEY (AUTO)</label>
                     <div className="relative">
@@ -231,7 +228,6 @@ export default function Docs() {
                   </div>
                 </div>
 
-                {/* Send Button (හැමතිස්සෙම පහළින්ම) */}
                 <div className="p-6 pt-0 mt-auto shrink-0">
                   <button onClick={sendRequest} disabled={loading || !user} 
                     className="w-full bg-gradient-to-r from-red-700 to-red-500 hover:from-red-600 hover:to-red-400 text-white font-bold py-3.5 rounded-xl flex items-center justify-center gap-2 transition-all btn-press shadow-[0_0_20px_rgba(220,38,38,0.3)] disabled:opacity-50">
@@ -240,10 +236,7 @@ export default function Docs() {
                 </div>
               </div>
 
-              {/* Right Side: Code & Response (Scrolling එක වෙනම) */}
               <div className="w-full md:w-[55%] flex flex-col bg-[#050505] h-[50vh] md:h-auto overflow-hidden">
-                
-                {/* Tabs (ස්ථිරව උඩින්) */}
                 <div className="p-4 pb-0 shrink-0">
                   <div className="flex gap-2 bg-[#0f0f11] p-1 rounded-xl border border-white/5">
                     <button onClick={() => setActiveTab('response')} className={`flex-1 flex items-center justify-center gap-2 py-2 text-xs font-bold rounded-lg transition-colors ${activeTab === 'response' ? 'bg-red-500/20 text-red-400' : 'text-gray-500 hover:text-gray-300'}`}>
@@ -258,11 +251,8 @@ export default function Docs() {
                   </div>
                 </div>
 
-                {/* Content Area (ලස්සන IDE Look එක) */}
                 <div className="flex-1 p-4 relative overflow-hidden">
                   <div className="w-full h-full relative rounded-2xl border border-white/10 bg-[#0a0a0c] shadow-inner overflow-hidden flex flex-col">
-                    
-                    {/* Editor Header */}
                     <div className="flex justify-between items-center px-4 py-2 bg-white/5 border-b border-white/5">
                       <div className="flex gap-1.5">
                         <div className="w-2.5 h-2.5 rounded-full bg-red-500/50"></div>
@@ -277,9 +267,7 @@ export default function Docs() {
                       </button>
                     </div>
 
-                    {/* Editor Body */}
                     <div className="flex-1 overflow-auto custom-scrollbar p-4">
-                      
                       {activeTab === 'response' && (
                         <>
                           {loading ? (
@@ -314,11 +302,9 @@ export default function Docs() {
                           {getFetch()}
                         </pre>
                       )}
-
                     </div>
                   </div>
                 </div>
-                
               </div>
 
             </div>
