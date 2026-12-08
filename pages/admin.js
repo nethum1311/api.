@@ -4,14 +4,14 @@ import Sidebar from '../components/Sidebar';
 import { useAuth } from '../context/AuthContext';
 import { useRouter } from 'next/router';
 import axios from 'axios';
-import { ShieldAlert, CheckCircle, Search, MessageSquare, Users, Plus } from 'lucide-react';
+import { ShieldAlert, CheckCircle, Search, MessageSquare, Users, Plus, LogOut } from 'lucide-react';
 
 export default function AdminPanel() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const { user, loading } = useAuth();
   const router = useRouter();
   
-  const [activeTab, setActiveTab] = useState('orders'); // 'orders', 'reports', 'users'
+  const [activeTab, setActiveTab] = useState('orders');
   const [orders, setOrders] = useState([]);
   const [reports, setReports] = useState([]);
   const [users, setUsers] = useState([]);
@@ -57,6 +57,15 @@ export default function AdminPanel() {
     } catch (error) { alert("Failed"); }
   };
 
+  // අලුතෙන් එකතු කළ Force Logout එක
+  const handleForceLogout = async (userId) => {
+    if (!confirm("Are you sure you want to force logout this user?")) return;
+    try {
+      await axios.post('/api/admin/logout-user', { userId });
+      alert("User logged out successfully!");
+    } catch (error) { alert("Failed to logout user."); }
+  };
+
   const filteredUsers = users.filter(u => u.username.toLowerCase().includes(search.toLowerCase()));
 
   if (loading || !user) return null;
@@ -78,7 +87,6 @@ export default function AdminPanel() {
           <button onClick={() => setActiveTab('reports')} className={`px-6 py-2 rounded-xl font-bold btn-press ${activeTab === 'reports' ? 'bg-red-600 text-white' : 'bg-white/5 text-gray-400'}`}>Reports</button>
         </div>
 
-        {/* Search Bar */}
         <div className="glass-panel p-4 rounded-2xl mb-6 relative max-w-md">
           <Search className="absolute left-4 top-3 text-gray-500" size={18} />
           <input type="text" placeholder="Search..." value={search} onChange={(e) => setSearch(e.target.value)} className="w-full bg-black/50 border border-gray-800 rounded-xl py-2.5 pl-11 pr-4 text-sm focus:border-red-500 outline-none" />
@@ -119,9 +127,14 @@ export default function AdminPanel() {
                   <span className="text-sm text-gray-400">Coins:</span>
                   <span className="font-bold text-green-400">{u.requestsRemaining}</span>
                 </div>
-                <button onClick={() => handleAddCoins(u._id)} className="w-full bg-red-600/20 text-red-400 border border-red-500/30 py-2 rounded-xl text-sm font-bold flex items-center justify-center gap-2 btn-press">
-                  <Plus size={16} /> Add Coins
-                </button>
+                <div className="flex gap-2">
+                  <button onClick={() => handleAddCoins(u._id)} className="flex-1 bg-red-600/20 text-red-400 border border-red-500/30 py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1 btn-press">
+                    <Plus size={14} /> Add Coins
+                  </button>
+                  <button onClick={() => handleForceLogout(u._id)} className="flex-1 bg-orange-600/20 text-orange-400 border border-orange-500/30 py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1 btn-press">
+                    <LogOut size={14} /> Logout
+                  </button>
+                </div>
               </div>
             ))}
           </div>
