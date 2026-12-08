@@ -12,7 +12,8 @@ export const TURNSTILE_SECRET_KEY = "0x4AAAAAAFk2bIsZD9LuGnEfRhfT-2mZKa0";
 
 // ... (අනිත් ඒවා එහෙමම තියන්න)
 export const EMAIL_SERVER_URL = "https://shaggy-email-server.onrender.com"; // ඔයාගේ Render ලින්ක් එක මෙතන දාන්න
-
+// කලින් තිබ්බේ: export const EMAIL_FROM = "SHAGGY API <onboarding@resend.dev>";
+export const EMAIL_FROM = "SHAGGY API <noreply@email.shaggytech.online>";
 export const SITE_NAME = "SHAGGY API";
 export const SITE_DOMAIN = "api.shaggytech.online";
 export const SITE_OWNER = "Nethum";
