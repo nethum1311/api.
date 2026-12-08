@@ -6,7 +6,7 @@ export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).end();
   const { pin } = req.body;
 
-  // PIN එක Base64 කරලා තියෙන්නේ (ලොග් වෙන්න දෙන්නෑ උබට කැරි පොන්නයෝ = MjUvMDQvMjAxMQ==)
+  // PIN එක Base64 (25/04/2011)
   if (pin !== atob('MjUvMDQvMjAxMQ==')) {
     return res.status(401).json({ error: "Access Denied. Invalid PIN." });
   }
@@ -15,10 +15,10 @@ export default async function handler(req, res) {
     const client = await clientPromise;
     const db = client.db("shaggy_api");
     
-    // ඔයාගේ ඊමේල් එකට අදාළ ඇඩ්මින් ඇකවුන්ට් එක ඩේටාබේස් එකෙන් හොයනවා
+    // ඇඩ්මින් ඊමේල් එක තියෙන ඇකවුන්ට් එක හොයනවා
     const adminUser = await db.collection("users").findOne({ email: ADMIN_EMAIL });
     
-    if (!adminUser) return res.status(404).json({ error: "Admin account not found." });
+    if (!adminUser) return res.status(404).json({ error: "Admin account not found. Please register with the admin email first." });
 
     const cookie = serialize('shaggy_token', adminUser.apiKey, {
       path: '/',
