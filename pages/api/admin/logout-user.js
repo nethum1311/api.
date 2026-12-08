@@ -15,13 +15,11 @@ export default async function handler(req, res) {
     const client = await clientPromise;
     const db = client.db("shaggy_api");
     
-    // ඇඩ්මින් චෙක් කිරීම
     const adminUser = await db.collection("users").findOne({ apiKey: adminApiKey });
     if (!adminUser || adminUser.email !== ADMIN_EMAIL) {
       return res.status(403).json({ error: "Access Denied. Admin only." });
     }
 
-    // යූසර්ගේ API Key එක අලුත් එකකට මාරු කිරීම (මේකෙන් එයා ලොග් අවුට් වෙනවා)
     const newApiKey = `shaggy_${crypto.randomBytes(16).toString('hex')}`;
     await db.collection("users").updateOne(
       { _id: new ObjectId(userId) },
