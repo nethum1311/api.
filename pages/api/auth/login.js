@@ -30,11 +30,6 @@ export default async function handler(req, res) {
     
     if (!user) return res.status(400).json({ error: "User not found" });
 
-    // මේක තමයි අලුතෙන් එකතු කළේ (වෙරිෆයි නැත්නම් ලොග් වෙන්න බෑ)
-    if (user.isVerified === false) {
-      return res.status(403).json({ error: "Email not verified. Please verify your email first." });
-    }
-
     const validPassword = await bcrypt.compare(password, user.password);
     if (!validPassword) return res.status(400).json({ error: "Invalid password" });
 
