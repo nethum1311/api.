@@ -14,8 +14,8 @@ export default function Login() {
   const [turnstileToken, setTurnstileToken] = useState('');
   const router = useRouter();
 
-  // .env එකේ තියෙන Site Key එක කෙලින්ම ගන්නවා
-  const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
+  // 🚨 මෙතන ඔයාගේ Turnstile Site Key එක දාන්න
+  const siteKey = "0x4AAAAAAA..."; 
 
   useEffect(() => {
     window.onTurnstileSuccess = (token) => setTurnstileToken(token);
@@ -106,7 +106,6 @@ export default function Login() {
           )}
 
           <div className="flex justify-center py-2">
-            {/* මෙතන තමයි .env එකේ කී එක දාන්නේ */}
             <div className="cf-turnstile" data-sitekey={siteKey} data-theme="dark" data-callback="onTurnstileSuccess"></div>
           </div>
 
