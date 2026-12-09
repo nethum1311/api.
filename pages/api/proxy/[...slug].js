@@ -12,8 +12,8 @@ export default async function handler(req, res) {
   if (!slug || slug.length === 0) return res.status(400).json({ error: "Invalid Request" });
   if (!api_key) return res.status(401).json({ error: "API Key required." });
 
-  // Rate Limit (විනාඩියකට 60)
-  const rate = checkRateLimit(api_key);
+  // Rate Limit එක await කරලා ගන්නවා
+  const rate = await checkRateLimit(api_key);
   if (!rate.isAllowed) {
     return res.status(429).json({ error: "Rate limit exceeded. Max 60 requests per minute." });
   }
@@ -48,8 +48,7 @@ export default async function handler(req, res) {
     const response = await axios.get(`${targetUrl}?${queryParams.toString()}`, { timeout: 15000 });
     
     await db.collection("users").updateOne({ _id: user._id }, { $inc: { requestsRemaining: -1, totalRequests: 1 } });
-    await db.collection("logs").insertOne({ apiKeyHash: api_key, path: fullPath, timestamp: new Date() });
-
+    
     let dataToSend = { ...response.data }; 
     delete dataToSend.creator; delete dataToSend.developer; delete dataToSend.powered_by; delete dataToSend.credit;
     
