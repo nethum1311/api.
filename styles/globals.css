@@ -12,36 +12,18 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* ස්පීඩ් එකට (Hardware Accelerated) */
 .glass-panel {
   background: rgba(15, 15, 17, 0.6);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(20px);
   border: 1px solid rgba(255, 255, 255, 0.05);
-  box-shadow: 0 4px 20px 0 rgba(0, 0, 0, 0.37);
-  will-change: transform;
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
 }
 
-@keyframes glow-pulse {
-  0%, 100% { box-shadow: 0 0 20px rgba(220, 38, 38, 0.2); }
-  50% { box-shadow: 0 0 40px rgba(220, 38, 38, 0.6); }
-}
-.animate-glow { animation: glow-pulse 4s ease-in-out infinite; }
+.btn-press { transition: all 0.2s; }
+.btn-press:active { transform: scale(0.94); filter: brightness(0.8); }
 
-@keyframes loading-bar {
-  0% { width: 0%; }
-  50% { width: 70%; }
-  100% { width: 100%; }
-}
-.animate-loading-bar { animation: loading-bar 3s ease-in-out forwards; }
-
-.btn-press {
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-}
-.btn-press:active {
-  transform: scale(0.94);
-  filter: brightness(0.8);
-}
+@keyframes glow { 0%, 100% { box-shadow: 0 0 20px rgba(220,38,38,0.2); } 50% { box-shadow: 0 0 40px rgba(220,38,38,0.6); } }
+.animate-glow { animation: glow 4s infinite; }
 
 ::-webkit-scrollbar { width: 6px; }
 ::-webkit-scrollbar-track { background: #050505; }
