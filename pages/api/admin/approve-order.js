@@ -1,7 +1,6 @@
 import clientPromise from '../../../lib/db';
 import { ObjectId } from 'mongodb';
 import { parse } from 'cookie';
-import { ADMIN_EMAIL } from '../../../config';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).end();
@@ -14,16 +13,14 @@ export default async function handler(req, res) {
     const client = await clientPromise;
     const db = client.db("shaggy_api");
     
-    const adminUser = await db.collection("users").findOne({ apiKey });
-    if (!adminUser || adminUser.email !== ADMIN_EMAIL) return res.status(403).json({ error: "Admin only" });
+    const adminUser = await db.collection("users").findOne({ apiKeyHash: apiKey });
+    if (!adminUser || adminUser.email !== process.env.ADMIN_EMAIL) return res.status(403).json({ error: "Admin only" });
 
     const order = await db.collection("orders").findOne({ _id: new ObjectId(orderId) });
     if (!order) return res.status(404).json({ error: "Order not found" });
 
-    // Order එක approve කරනවා
     await db.collection("orders").updateOne({ _id: new ObjectId(orderId) }, { $set: { status: "Approved" } });
 
-    // Package එකට අනුව කොයින්ස් දෙනවා
     let addCoins = 0;
     if (order.packageName === 'Starter Pack') addCoins = 2000;
     else if (order.packageName === 'Pro Plan') addCoins = 5000;
