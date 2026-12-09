@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { useRouter } from 'next/router';
-import { Home, Book, Activity, Cpu, ShoppingBag, LogOut, X, Shield, LogIn, AlertTriangle } from 'lucide-react';
+import { Home, Book, ShoppingBag, LogOut, X, Shield, LogIn, AlertTriangle, Gift } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
 export default function Sidebar({ isOpen, setIsOpen }) {
@@ -10,10 +10,9 @@ export default function Sidebar({ isOpen, setIsOpen }) {
   const navItems = [
     { name: 'Dashboard', icon: Home, path: '/dashboard' },
     { name: 'API Docs', icon: Book, path: '/docs' },
-    { name: 'Live Logs', icon: Activity, path: '/logs' },
-    { name: 'Telemetry', icon: Cpu, path: '/telemetry' },
+    { name: 'Free Requests', icon: Gift, path: '/free' },
     { name: 'Request Shop', icon: ShoppingBag, path: '/pricing' },
-    { name: 'Report Error', icon: AlertTriangle, path: '/report' },
+    { name: 'Rules', icon: AlertTriangle, path: '/rules' },
   ];
 
   return (
@@ -42,7 +41,6 @@ export default function Sidebar({ isOpen, setIsOpen }) {
             );
           })}
 
-          {/* මෙතන තමයි ඇඩ්මින් ලින්ක් එක එන්නේ (Role එක admin නම් විතරයි) */}
           {user && user.role === 'admin' && (
             <Link href="/admin" onClick={() => setIsOpen(false)} className={`flex items-center gap-4 px-4 py-3 rounded-xl transition-all duration-300 ${router.pathname === '/admin' ? 'bg-red-500/10 text-red-400 border border-red-500/20' : 'text-gray-400 hover:bg-white/5 hover:text-white'} btn-press mt-2 border-t border-white/5 pt-4`}>
               <Shield size={20} />
@@ -70,4 +68,4 @@ export default function Sidebar({ isOpen, setIsOpen }) {
       </div>
     </>
   );
-  }
+}
