@@ -3,15 +3,10 @@ import bcrypt from 'bcryptjs';
 import { serialize } from 'cookie';
 import axios from 'axios';
 import { TURNSTILE_SECRET_KEY } from '../../../config';
-import crypto from 'crypto';
 
 async function verifyTurnstile(token) {
   try {
-    const res = await axios.post(
-      'https://challenges.cloudflare.com/turnstile/v0/siteverify',
-      new URLSearchParams({ secret: TURNSTILE_SECRET_KEY, response: token }).toString(),
-      { headers: { 'Content-Type': 'application/x-www-form-urlencoded' } }
-    );
+    const res = await axios.post('https://challenges.cloudflare.com/turnstile/v0/siteverify', new URLSearchParams({ secret: TURNSTILE_SECRET_KEY, response: token }).toString(), { headers: { 'Content-Type': 'application/x-www-form-urlencoded' } });
     return res.data.success;
   } catch (error) { return false; }
 }
@@ -30,23 +25,13 @@ export default async function handler(req, res) {
     const user = await db.collection("users").findOne({ username });
     
     if (!user) return res.status(400).json({ error: "User not found" });
+    if (!await bcrypt.compare(password, user.password)) return res.status(400).json({ error: "Invalid password" });
 
-    const validPassword = await bcrypt.compare(password, user.password);
-    if (!validPassword) return res.status(400).json({ error: "Invalid password" });
-
-    // කුකී එකට දාන්නේ Hash එක (මේකෙන් තමයි ඇප් එක යූසර්ව හඳුනාගන්නේ)
     const cookie = serialize('shaggy_token', user.apiKeyHash, {
-      path: '/',
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      maxAge: 60 * 60 * 24 * 7 
+      path: '/', httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', maxAge: 604800
     });
 
     res.setHeader('Set-Cookie', cookie);
     res.status(200).json({ message: "Login successful" });
-    
-  } catch (error) {
-    res.status(500).json({ error: "Server error" });
-  }
+  } catch (error) { res.status(500).json({ error: "Server error" }); }
 }
