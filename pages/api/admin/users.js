@@ -1,6 +1,5 @@
 import clientPromise from '../../../lib/db';
 import { parse } from 'cookie';
-import { ADMIN_EMAIL } from '../../../config';
 import { ObjectId } from 'mongodb';
 
 export default async function handler(req, res) {
@@ -13,17 +12,16 @@ export default async function handler(req, res) {
     const client = await clientPromise;
     const db = client.db("shaggy_api");
     
-    // ඇඩ්මින් චෙක් එක
-    const adminUser = await db.collection("users").findOne({ apiKey });
-    if (!adminUser || adminUser.email !== ADMIN_EMAIL) {
+    // ඇඩ්මින් චෙක් එක (process.env එකෙන් ගන්නවා)
+    const adminUser = await db.collection("users").findOne({ apiKeyHash: apiKey });
+    if (!adminUser || adminUser.email !== process.env.ADMIN_EMAIL) {
       return res.status(403).json({ error: "Access Denied. Admin only." });
     }
 
     if (req.method === 'GET') {
       const users = await db.collection("users").find({}).sort({ createdAt: -1 }).toArray();
-      // Password එක අයින් කරලා එවනවා
       const safeUsers = users.map(u => {
-        const { password, ...safeUser } = u;
+        const { password, encryptedApiKey, ...safeUser } = u;
         return safeUser;
       });
       res.status(200).json(safeUsers);
