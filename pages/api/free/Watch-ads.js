@@ -11,13 +11,7 @@ export default async function handler(req, res) {
     const user = await db.collection("users").findOne({ apiKeyHash });
     if (!user) return res.status(404).json({ error: "User not found" });
 
-    await db.collection("users").updateOne(
-      { _id: user._id },
-      { $set: { lastAdWatch: new Date() } }
-    );
-
-    res.status(200).json({ message: "Account Activated for 3 days!" });
-  } catch (error) {
-    res.status(500).json({ error: "Server error" });
-  }
+    await db.collection("users").updateOne({ _id: user._id }, { $set: { lastAdWatch: new Date() } });
+    res.status(200).json({ message: "Account Activated!" });
+  } catch (error) { res.status(500).json({ error: "Server error" }); }
 }
