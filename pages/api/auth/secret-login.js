@@ -23,7 +23,6 @@ export default async function handler(req, res) {
     res.setHeader('Set-Cookie', cookie);
     res.status(200).json({ message: "Admin access granted" });
   } catch (error) {
-    console.error(error);
     res.status(500).json({ error: "Server error" });
   }
 }
