@@ -11,7 +11,7 @@ export default async function handler(req, res) {
 
   try {
     const client = await clientPromise;
-    const db = client.db("shaggy_api"); // Database Name එක හරියටම මෙතන දාලා තියෙන්න ඕනේ
+    const db = client.db("shaggy_api");
 
     const existingUser = await db.collection("users").findOne({ username });
     if (existingUser) return res.status(400).json({ error: "Username already exists" });
@@ -25,21 +25,15 @@ export default async function handler(req, res) {
     }
 
     await db.collection("users").insertOne({
-      username, 
-      email, 
-      password: await bcrypt.hash(password, 10), 
-      encryptedApiKey, 
-      apiKeyHash, 
-      requestsRemaining: 150, 
-      totalRequests: 0, 
-      referredBy: refCode || null, 
-      createdAt: new Date(),
-      lastAdWatch: new Date() 
+      username, email, password: await bcrypt.hash(password, 10), 
+      encryptedApiKey, apiKeyHash, requestsRemaining: 150, 
+      totalRequests: 0, referredBy: refCode || null, createdAt: new Date(),
+      lastAdWatch: new Date() // මුලින්ම ඇක්ටිව් කරලා තියමු
     });
 
     res.status(201).json({ message: "Success", apiKey: rawApiKey });
   } catch (error) {
-    console.error(error);
+    console.error("Register Error:", error);
     res.status(500).json({ error: "Server error" });
   }
 }
