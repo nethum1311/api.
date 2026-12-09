@@ -7,11 +7,19 @@ const AuthContext = createContext();
 const fetcher = (url) => axios.get(url).then(res => res.data);
 
 export function AuthProvider({ children }) {
-  const { data: user, mutate } = useSWR('/api/auth/me', fetcher, { refreshInterval: 5000 });
+  const { data: user, error, mutate } = useSWR('/api/auth/me', fetcher, { 
+    refreshInterval: 5000,
+    revalidateOnFocus: false 
+  });
   const [loading, setLoading] = useState(true);
   const router = useRouter();
 
-  useEffect(() => { if (user !== undefined) setLoading(false); }, [user]);
+  useEffect(() => {
+    // user ආවත්, error එකක් ආවත් ලෝඩින් එක නවත්තනවා
+    if (user || error) {
+      setLoading(false);
+    }
+  }, [user, error]);
 
   const logout = async () => {
     await axios.post('/api/auth/logout');
