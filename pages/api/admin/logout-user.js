@@ -2,7 +2,7 @@ import clientPromise from '../../../lib/db';
 import crypto from 'crypto';
 import { ObjectId } from 'mongodb';
 import { parse } from 'cookie';
-import { ADMIN_EMAIL } from '../../../config';
+import { encryptKey } from '../../../lib/security';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).end();
@@ -15,15 +15,19 @@ export default async function handler(req, res) {
     const client = await clientPromise;
     const db = client.db("shaggy_api");
     
-    const adminUser = await db.collection("users").findOne({ apiKey: adminApiKey });
-    if (!adminUser || adminUser.email !== ADMIN_EMAIL) {
+    // ඇඩ්මින් චෙක් එක
+    const adminUser = await db.collection("users").findOne({ apiKeyHash: adminApiKey });
+    if (!adminUser || adminUser.email !== process.env.ADMIN_EMAIL) {
       return res.status(403).json({ error: "Access Denied. Admin only." });
     }
 
-    const newApiKey = `shaggy_${crypto.randomBytes(16).toString('hex')}`;
+    const newRaw = `shaggy_${crypto.randomBytes(16).toString('hex')}`;
+    const newHash = crypto.createHash('sha256').update(newRaw).digest('hex');
+    const newEnc = encryptKey(newRaw);
+
     await db.collection("users").updateOne(
       { _id: new ObjectId(userId) },
-      { $set: { apiKey: newApiKey } }
+      { $set: { apiKeyHash: newHash, encryptedApiKey: newEnc } }
     );
 
     res.status(200).json({ message: "User logged out successfully" });
