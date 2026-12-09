@@ -1,6 +1,6 @@
 import Navbar from '../components/Navbar';
 import Sidebar from '../components/Sidebar';
-import { Shield, AlertTriangle, Lock, Zap, Info } from 'lucide-react';
+import { Shield, AlertTriangle, Lock, Zap } from 'lucide-react';
 import { useState } from 'react';
 
 export default function Rules() {
@@ -22,8 +22,7 @@ export default function Rules() {
           </div>
 
           <div className="space-y-6">
-            
-            {/* Rule 1: Account Activation */}
+            {/* Rule 1 */}
             <div className="glass-panel p-6 rounded-2xl border border-white/10">
               <div className="flex items-center gap-3 mb-4">
                 <div className="bg-red-500/20 p-2 rounded-lg"><Zap className="text-red-500" /></div>
@@ -37,7 +36,7 @@ export default function Rules() {
               </ul>
             </div>
 
-            {/* Rule 2: Rate Limits */}
+            {/* Rule 2 */}
             <div className="glass-panel p-6 rounded-2xl border border-white/10">
               <div className="flex items-center gap-3 mb-4">
                 <div className="bg-orange-500/20 p-2 rounded-lg"><AlertTriangle className="text-orange-500" /></div>
@@ -50,7 +49,7 @@ export default function Rules() {
               </ul>
             </div>
 
-            {/* Rule 3: Referral Policy */}
+            {/* Rule 3 */}
             <div className="glass-panel p-6 rounded-2xl border border-white/10">
               <div className="flex items-center gap-3 mb-4">
                 <div className="bg-green-500/20 p-2 rounded-lg"><Lock className="text-green-500" /></div>
@@ -63,7 +62,7 @@ export default function Rules() {
               </ul>
             </div>
 
-            {/* Rule 4: Privacy */}
+            {/* Rule 4 */}
             <div className="glass-panel p-6 rounded-2xl border border-white/10">
               <div className="flex items-center gap-3 mb-4">
                 <div className="bg-blue-500/20 p-2 rounded-lg"><Shield className="text-blue-500" /></div>
@@ -75,7 +74,6 @@ export default function Rules() {
                 <li>Never share your API key with anyone. If you suspect your key is leaked, use the "Rotate Key" button in your dashboard immediately.</li>
               </ul>
             </div>
-
           </div>
         </div>
       </div>
