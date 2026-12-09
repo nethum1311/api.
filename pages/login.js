@@ -1,9 +1,9 @@
 import { useState, useEffect } from 'react';
 import axios from 'axios';
 import { useRouter } from 'next/router';
-import { Zap, User, Lock, Gift, Mail, ShieldAlert, Key, X } from 'lucide-react';
+import { Zap, User, Lock, Gift, Mail, ShieldAlert, Key, X, CheckCircle2, Copy, Rocket, PartyPopper } from 'lucide-react';
 import Script from 'next/script';
-import { TURNSTILE_SITE_KEY } from '../config'; // 👈 Site Key එක මෙතනින් ගන්නවා
+import { TURNSTILE_SITE_KEY } from '../config';
 
 export default function Login() {
   const [isLogin, setIsLogin] = useState(true);
@@ -20,13 +20,15 @@ export default function Login() {
   const [pinError, setPinError] = useState('');
   const [isAuthorizing, setIsAuthorizing] = useState(false);
 
+  // අලුත් සාර්ථක මෝඩල් එක සඳහා
+  const [showSuccessModal, setShowSuccessModal] = useState(false);
+  const [newApiKey, setNewApiKey] = useState('');
+  const [copiedKey, setCopiedKey] = useState(false);
+
   const router = useRouter();
 
   useEffect(() => {
-    // Turnstile එකෙන් ටෝකන් එක ආවම මේකට එනවා
-    window.onTurnstileSuccess = (token) => {
-      setTurnstileToken(token);
-    };
+    window.onTurnstileSuccess = (token) => setTurnstileToken(token);
   }, []);
 
   const handleSubmit = async (e) => {
@@ -49,8 +51,10 @@ export default function Login() {
       const res = await axios.post(endpoint, payload);
       
       if (!isLogin) {
-        alert(`Registration successful!\nYour API Key: ${res.data.apiKey}`);
-        setIsLogin(true);
+        // රෙජිස්ටර් සාර්ථක නම් අර ලස්සන මෝඩල් එක ඕපන් කරනවා
+        setNewApiKey(res.data.apiKey);
+        setShowSuccessModal(true);
+        setIsLogin(true); // පිටුපසින් ලොගින් ෆෝම් එකට මාරු වෙනවා
         setPassword(''); 
         if (window.turnstile) window.turnstile.reset();
         setTurnstileToken('');
@@ -64,6 +68,7 @@ export default function Login() {
     }
   };
 
+  // PIN එක සබ්මිට් කරන ෆන්ක්ෂන් එක
   const handleAuthorizePin = async (e) => {
     e.preventDefault();
     setPinError('');
@@ -79,12 +84,18 @@ export default function Login() {
     }
   };
 
+  // API Key එක කොපි කරන ෆන්ක්ෂන් එක
+  const copyApiKey = () => {
+    navigator.clipboard.writeText(newApiKey);
+    setCopiedKey(true);
+    setTimeout(() => setCopiedKey(false), 2000);
+  };
+
   return (
     <div className="min-h-screen bg-[#050505] flex items-center justify-center p-4 relative overflow-hidden">
-      {/* Turnstile Script එක Load කරනවා */}
       <Script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer />
       
-      <div className="absolute top-[-10%] left-[-10%] w-96 h-96 bg-red-600/20 rounded-full blur-[100px] animate-spin"></div>
+      <div className="absolute top-[-10%] left-[-10%] w-96 h-96 bg-red-600/20 rounded-full blur-[100px] animate-spin pointer-events-none"></div>
       
       <div className="glass-panel p-8 rounded-3xl w-full max-w-md shadow-2xl relative z-10 border border-white/10">
         <div className="flex justify-center mb-6">
@@ -119,14 +130,8 @@ export default function Login() {
             </div>
           )}
 
-          {/* Turnstile Widget එක */}
           <div className="flex justify-center py-2">
-            <div 
-              className="cf-turnstile" 
-              data-sitekey={TURNSTILE_SITE_KEY} 
-              data-theme="dark"
-              data-callback="onTurnstileSuccess"
-            ></div>
+            <div className="cf-turnstile" data-sitekey={TURNSTILE_SITE_KEY} data-theme="dark" data-callback="onTurnstileSuccess"></div>
           </div>
 
           <button type="submit" className="w-full bg-gradient-to-r from-red-700 to-red-500 text-white font-bold py-3.5 rounded-xl mt-2 transition-all btn-press">
@@ -164,6 +169,47 @@ export default function Login() {
                   {isAuthorizing ? 'AUTHORIZING...' : '⚡ AUTHORIZE ACCESS'}
                 </button>
               </form>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 🎉 WELCOME SUCCESS MODAL 🎉 */}
+      {showSuccessModal && (
+        <div className="fixed inset-0 bg-black/90 backdrop-blur-md flex items-center justify-center p-4 z-[999]">
+          <div className="bg-[#0a0a0c] border border-green-500/30 shadow-[0_0_80px_rgba(34,197,94,0.15)] rounded-3xl w-full max-w-md p-8 relative overflow-hidden">
+            
+            {/* ඩෙඩුනු (Glow Effects) */}
+            <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-green-500 to-transparent"></div>
+            <div className="absolute -top-10 -right-10 w-32 h-32 bg-green-500/20 rounded-full blur-[50px] pointer-events-none"></div>
+
+            <div className="flex flex-col items-center text-center relative z-10">
+              <div className="relative mb-6">
+                <div className="absolute inset-0 bg-green-500 blur-xl opacity-30 animate-pulse"></div>
+                <div className="w-20 h-20 bg-gradient-to-br from-green-500/20 to-green-900/40 border border-green-500/50 rounded-full flex items-center justify-center relative z-10">
+                  <PartyPopper size={40} className="text-green-400 animate-bounce" />
+                </div>
+              </div>
+              
+              <h3 className="text-2xl font-bold text-white mb-2">Account Created!</h3>
+              <p className="text-gray-400 text-sm mb-6">Welcome to the SHAGGY API family. Your account is ready.</p>
+              
+              <div className="w-full bg-black/50 border border-green-500/20 rounded-2xl p-4 mb-6">
+                <p className="text-xs text-gray-400 mb-2 uppercase tracking-wider font-bold">Your API Key</p>
+                <div className="flex justify-between items-center gap-2">
+                  <code className="text-green-400 text-sm font-mono truncate">{newApiKey}</code>
+                  <button onClick={copyApiKey} className="bg-green-500/20 hover:bg-green-500/30 text-green-400 p-2 rounded-lg transition-colors btn-press shrink-0">
+                    {copiedKey ? <CheckCircle2 size={18} /> : <Copy size={18} />}
+                  </button>
+                </div>
+              </div>
+
+              <button 
+                onClick={() => { setShowSuccessModal(false); setUsername(''); setEmail(''); }}
+                className="w-full bg-gradient-to-r from-green-600 to-green-500 hover:from-green-500 hover:to-green-400 text-white font-bold py-3.5 rounded-xl transition-all shadow-[0_0_20px_rgba(34,197,94,0.3)] flex items-center justify-center gap-2 btn-press"
+              >
+                <Rocket size={18} /> Proceed to Login
+              </button>
             </div>
           </div>
         </div>
