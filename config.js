@@ -1,4 +1,4 @@
-// ඔයාගේ ලින්ක් එකට /shaggy_api කියන ඩේටාබේස් එකේ නම එකතු කළා
+// ඔයාගේ ලින්ක් එක හරියටම මෙතන දාලා තියෙනවා
 export const MONGODB_URI = "mongodb+srv://nethumyt66_db_user:VLi37IJTsxqs4YA6@cluster0.fvs3gpf.mongodb.net/shaggy_api?retryWrites=true&w=majority";
 
 export const FRIEND_API_URL = "https://api.laksidu.site";
@@ -14,4 +14,4 @@ export const ADMIN_EMAIL = "ytshaggy04@gmail.com";
 export const ENCRYPTION_KEY = "shaggy_super_secret_key_32_bytes_!"; 
 
 export const TURNSTILE_SITE_KEY = "0x4AAAAAAFk2bJ0s5d_J2NO7"; 
-export const TURNSTILE_SECRET_KEY = "0xAAAAAAFk2bIsZD9LuGnEfRhfT-2mZKa0"; // මේක ඔයාගේ ඇත්තම එක දාන්න
+export const TURNSTILE_SECRET_KEY = "0xAAAAAAFk2bIsZD9LuGnEfRhfT-2mZKa0"; 
