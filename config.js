@@ -13,5 +13,5 @@ export const SITE_OWNER = "Nethum";
 export const ADMIN_EMAIL = "ytshaggy04@gmail.com";
 export const ENCRYPTION_KEY = "shaggy_super_secret_key_32_bytes_!"; 
 
-export const TURNSTILE_SITE_KEY = "0x4AAAAAAFk2bJ0s5d_J2NO7"; 
-export const TURNSTILE_SECRET_KEY = "0xAAAAAAFk2bIsZD9LuGnEfRhfT-2mZKa0"; 
+export const TURNSTILE_SITE_KEY = "0x4AAAAAAGoB-mie1MhI7xSA"; 
+export const TURNSTILE_SECRET_KEY = "0x4AAAAAAGoB-p1pcLfn2iCzhD8LgDTR_Lo"; 
