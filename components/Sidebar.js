@@ -50,7 +50,9 @@ export default function Sidebar({ isOpen, setIsOpen }) {
         </div>
 
         <div className="p-4 border-t border-white/5">
-          {loading ? <div className="text-center text-gray-500 text-sm">Checking login...</div> : user ? (
+          {loading ? (
+             <div className="text-center text-gray-500 text-sm animate-pulse">Checking login...</div>
+          ) : user ? (
             <div className="bg-black/40 border border-white/5 p-4 rounded-xl">
               <div className="flex items-center gap-3 mb-3">
                 <div className="w-10 h-10 rounded-full bg-gradient-to-br from-red-600 to-red-900 flex items-center justify-center font-bold text-white">{user.username?.charAt(0).toUpperCase()}</div>
