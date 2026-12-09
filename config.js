@@ -1,4 +1,4 @@
-export const MONGODB_URI = "ඔයාගේ_MONGO_DB_URL_එක_මෙතන_dාන්න";
+export const MONGODB_URI = "mongodb+srv://nethumyt66_db_user:VLi37IJTsxqs4YA6@cluster0.fvs3gpf.mongodb.net/?appName=Cluster0";
 
 // යාළුවගේ API එකේ විස්තර (Laksidu)
 export const FRIEND_API_URL = "https://api.laksidu.site";
