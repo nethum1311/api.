@@ -21,11 +21,19 @@ export default async function handler(req, res) {
         await db.collection("users").updateOne({ _id: user._id }, { $set: { requestsRemaining: 0 } });
         user.requestsRemaining = 0;
       }
-    } else { isActive = false; }
+    } else {
+      isActive = false;
+    }
 
     res.status(200).json({ 
-      username: user.username, email: user.email, apiKey: decryptKey(user.encryptedApiKey), 
-      requestsRemaining: user.requestsRemaining, role: user.email === ADMIN_EMAIL ? 'admin' : 'user', isActive
+      username: user.username, 
+      email: user.email, 
+      apiKey: decryptKey(user.encryptedApiKey), 
+      requestsRemaining: user.requestsRemaining, 
+      role: user.email === ADMIN_EMAIL ? 'admin' : 'user', 
+      isActive: isActive 
     });
-  } catch (error) { res.status(500).json({ error: "Server error" }); }
-}.
+  } catch (error) {
+    res.status(500).json({ error: "Server error" });
+  }
+}
