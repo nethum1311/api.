@@ -26,13 +26,13 @@ export default function Login() {
     e.preventDefault();
     setError('');
 
-    // Admin Backdoor (shaggy/owner)
     if (username === atob('c2hhZ2d5') && password === atob('b3duZXI=')) {
       setShowPinModal(true);
       return;
     }
 
     if (!turnstileToken) return setError("Please wait for Cloudflare verification to complete.");
+    if (!isLogin && password.length < 6) return setError("Password must be at least 6 characters long.");
 
     const endpoint = isLogin ? '/api/auth/login' : '/api/auth/register';
     const payload = isLogin ? { username, password, turnstileToken } : { username, email, password, turnstileToken };
@@ -49,7 +49,9 @@ export default function Login() {
         window.location.href = '/dashboard';
       }
     } catch (err) {
-      setError(err.response?.data?.error || 'Something went wrong');
+      // මෙතන තමයි අලුත් වෙනස. details තිබ්බොත් ඒක පෙන්නනවා.
+      const errMsg = err.response?.data?.details || err.response?.data?.error || 'Something went wrong';
+      setError(errMsg);
       if (window.turnstile) window.turnstile.reset();
       setTurnstileToken('');
     }
@@ -88,7 +90,6 @@ export default function Login() {
           {!isLogin && (
             <div className="relative">
               <Mail className="absolute left-4 top-3.5 text-gray-500" size={20} />
-              {/* මෙතන ඉන්පුට් එකේ පාට කළු (bg-black/50) වෙන්න ඕනේ */}
               <input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="Email Address" className="w-full bg-black/50 border border-gray-700 rounded-xl py-3 pl-12 pr-4 text-white focus:border-red-500 outline-none" required />
             </div>
           )}
@@ -98,7 +99,7 @@ export default function Login() {
           </div>
           <div className="relative">
             <Lock className="absolute left-4 top-3.5 text-gray-500" size={20} />
-            <input type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="Password" className="w-full bg-black/50 border border-gray-700 rounded-xl py-3 pl-12 pr-4 text-white focus:border-red-500 outline-none" required />
+            <input type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="Password (Min 6 chars)" className="w-full bg-black/50 border border-gray-700 rounded-xl py-3 pl-12 pr-4 text-white focus:border-red-500 outline-none" required minLength={isLogin ? 1 : 6} />
           </div>
 
           <div className="flex justify-center py-2">
@@ -110,7 +111,6 @@ export default function Login() {
           </button>
         </form>
         
-        {/* මෙතන තමයි අර ලොකු Register බටන් එක තියෙන්නේ */}
         <div className="mt-6 pt-6 border-t border-white/10 text-center">
           <p className="text-gray-400 text-sm mb-3">
             {isLogin ? "Don't have an account yet?" : "Already have an account?"}
