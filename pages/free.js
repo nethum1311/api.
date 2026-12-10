@@ -49,53 +49,92 @@ export default function FreeRequests() {
     return () => clearInterval(t);
   }, []);
 
-  // Sponsor tab එකෙන් ආපහු ආවම තත්පර 5 පිරුණද බලනවා
-  finishRef.current = async (slot, openedAt) => {
-    const secs = Math.floor((Date.now() - openedAt) / 1000);
-    if (secs < AD_SECONDS) {
-      toast.error(`You came back after ${secs}s. Stay at least ${AD_SECONDS} seconds on the sponsor page.`, 'Task not completed');
+  // ── Sponsor task logic ──
+  // Page එක පේන්නේ නැතුව (sponsor tab එකේ) ගතකරපු කාලය විතරක් ගණන් කරනවා.
+  // Ad එකේ popunder එකෙන් එන blur/focus වලට අහු වෙන්නේ නෑ, page එක reload වුණත් state එක නැති වෙන්නේ නෑ.
+  const PENDING_KEY = 'shaggy_ad_pending';
+  const savePending = (p) => {
+    awayRef.current = p;
+    try { p ? localStorage.setItem(PENDING_KEY, JSON.stringify(p)) : localStorage.removeItem(PENDING_KEY); } catch (e) {}
+  };
+
+  finishRef.current = async () => {
+    const p = awayRef.current;
+    if (!p || p.checking) return;
+    const awayMs = p.hiddenMs + (p.hiddenSince ? Date.now() - p.hiddenSince : 0);
+
+    // කවදාවත් page එකෙන් ගියේ නැත්නම් (sponsor tab එක open වුණේ නෑ) - බලාගෙන ඉන්නවා
+    if (awayMs === 0) return;
+
+    if (awayMs < AD_SECONDS * 1000) {
+      savePending(null);
+      setAway(null);
+      toast.error(`You came back after ${Math.floor(awayMs / 1000)}s. Stay at least ${AD_SECONDS} seconds on the sponsor page, then try again.`, 'Task not completed');
       return;
     }
+
+    awayRef.current = { ...p, checking: true };
     try {
-      await axios.post('/api/free/ad-task', { action: 'complete', slot });
-      toast.success(`Sponsor ${slot} verified.`, 'Task completed');
-      mutate();
+      await axios.post('/api/free/ad-task', { action: 'complete', slot: p.slot });
+      toast.success(`Sponsor ${p.slot} verified.`, 'Task completed');
+      await mutate();
     } catch (e) {
       toast.error(e.response?.data?.error || 'Verification failed. Try again.', 'Task not completed');
     }
+    savePending(null);
+    setAway(null);
   };
 
   useEffect(() => {
-    const leave = () => { if (awayRef.current) awayRef.current.left = true; };
-    const back = () => {
-      if (document.visibilityState !== 'visible') return;
-      const a = awayRef.current;
-      if (!a || !a.left) return;
-      awayRef.current = null;
-      setAway(null);
-      finishRef.current(a.slot, a.openedAt);
+    // Reload වුණොත් කලින් තිබ්බ task එක ආපහු ගන්නවා
+    try {
+      const saved = JSON.parse(localStorage.getItem(PENDING_KEY) || 'null');
+      if (saved && Date.now() - saved.openedAt < 30 * 60 * 1000) {
+        awayRef.current = saved;
+        setAway({ slot: saved.slot });
+        if (!document.hidden) setTimeout(() => finishRef.current(), 300);
+      } else if (saved) {
+        localStorage.removeItem(PENDING_KEY);
+      }
+    } catch (e) {}
+
+    const onVis = () => {
+      const p = awayRef.current;
+      if (!p || p.checking) return;
+      if (document.hidden) {
+        savePending({ ...p, hiddenSince: Date.now() });
+      } else {
+        const hiddenMs = p.hiddenMs + (p.hiddenSince ? Date.now() - p.hiddenSince : 0);
+        savePending({ ...p, hiddenMs, hiddenSince: null });
+        finishRef.current();
+      }
     };
-    const onVis = () => (document.hidden ? leave() : back());
     document.addEventListener('visibilitychange', onVis);
-    window.addEventListener('blur', leave);
-    window.addEventListener('focus', back);
+    window.addEventListener('pageshow', onVis);
     return () => {
       document.removeEventListener('visibilitychange', onVis);
-      window.removeEventListener('blur', leave);
-      window.removeEventListener('focus', back);
+      window.removeEventListener('pageshow', onVis);
     };
-  }, []);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const openSponsor = (slot) => {
+    // Start එක window.open එකට කලින් යවනවා (keepalive = tab එක මාරු වුණත් request එක යනවා)
+    try {
+      fetch('/api/free/ad-task', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'start', slot }), keepalive: true, credentials: 'same-origin' });
+    } catch (e) {}
+
+    savePending({ slot, openedAt: Date.now(), hiddenMs: 0, hiddenSince: null });
     const w = window.open(SMARTLINKS[slot], '_blank');
-    if (!w) return toast.warning('Your browser blocked the sponsor page. Allow pop-ups for this site and try again.', 'Pop-up blocked');
+    if (!w) {
+      // Ad එකේ popunder එක tap එක අරගත්තොත් මෙහෙම වෙනවා
+      savePending(null);
+      return toast.warning('Tap "Open Sponsor" again. If it still does not open, allow pop-ups for this site.', 'Sponsor did not open');
+    }
     try { w.opener = null; } catch (e) {}
-    awayRef.current = { slot, openedAt: Date.now(), left: false };
     setAway({ slot });
-    axios.post('/api/free/ad-task', { action: 'start', slot }).catch(() => {});
   };
 
-  const cancelAway = () => { awayRef.current = null; setAway(null); };
+  const cancelAway = () => { savePending(null); setAway(null); };
 
   const claimDaily = async () => {
     setBusy('daily');
@@ -199,7 +238,7 @@ export default function FreeRequests() {
                   </div>
                   {waiting ? (
                     <div className="flex gap-2">
-                      <div className="flex-1 flex items-center justify-center gap-2 bg-yellow-500/10 text-yellow-400 py-3 rounded-xl text-sm font-bold"><Hourglass size={16} className="animate-pulse" /> Waiting for you…</div>
+                      <div className="flex-1 flex items-center justify-center gap-2 bg-yellow-500/10 text-yellow-400 py-3 rounded-xl text-sm font-bold"><Hourglass size={16} className="animate-pulse" /> Stay 5s, then come back</div>
                       <button onClick={cancelAway} className="px-4 rounded-xl bg-white/5 text-gray-400 text-sm btn-press">Cancel</button>
                     </div>
                   ) : (
