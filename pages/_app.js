@@ -3,6 +3,7 @@ import '../styles/globals.css';
 import { AuthProvider } from '../context/AuthContext';
 import { ToastProvider } from '../components/Toast';
 import { useRouter } from 'next/router';
+import SeoHead from '../components/SeoHead';
 
 function InitialLoadingScreen() {
   return (
@@ -47,10 +48,11 @@ export default function MyApp({ Component, pageProps }) {
     return () => clearTimeout(timer);
   }, []);
 
-  if (initialLoading) return <InitialLoadingScreen />;
+  if (initialLoading) return <><SeoHead /><InitialLoadingScreen /></>;
 
   return (
     <ToastProvider>
+      <SeoHead />
       <AuthProvider>
         <Component {...pageProps} />
       </AuthProvider>
