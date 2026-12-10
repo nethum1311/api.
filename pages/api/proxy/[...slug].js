@@ -3,6 +3,7 @@ import crypto from 'crypto';
 import clientPromise from '../../../lib/db';
 import { SECRET_ROUTES } from '../../../lib/security';
 import { checkRateLimit } from '../../../lib/rateLimit';
+import { brandResponse } from '../../../lib/brand';
 import { FRIEND_API_URL, FRIEND_API_KEY, SUPUN_API_URL, SUPUN_API_KEY, SITE_NAME, SITE_OWNER } from '../../../config';
 
 export default async function handler(req, res) {
@@ -46,12 +47,7 @@ export default async function handler(req, res) {
     
     await db.collection("users").updateOne({ _id: user._id }, { $inc: { requestsRemaining: -1, totalRequests: 1 } });
     
-    let dataToSend = { ...response.data }; 
-    delete dataToSend.creator; delete dataToSend.developer; delete dataToSend.powered_by; delete dataToSend.credit;
-    dataToSend.creator = SITE_NAME;
-    dataToSend.developer = SITE_OWNER;
-
-    res.status(200).json(dataToSend);
+    res.status(200).json(brandResponse(response.data));
   } catch (error) {
     console.error("Proxy Error:", error.message);
     res.status(500).json({ error: "Service temporarily unavailable." });
