@@ -15,7 +15,7 @@ export function AuthProvider({ children }) {
   const router = useRouter();
 
   useEffect(() => {
-    // user ආවත්, error එකක් ආවත් ලෝඩින් එක නවත්තනවා
+    // user ආවත්, error එකක් ආවත් ලෝඩින් එක නවත්තනවා (හිරවෙන්නේ නෑ)
     if (user || error) {
       setLoading(false);
     }
