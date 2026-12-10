@@ -52,6 +52,8 @@ export default async function handler(req, res) {
     let user = await users.findOne({ googleId: g.sub })
       || await users.findOne({ email: { $regex: `^${escapeRegex(g.email)}$`, $options: 'i' } });
 
+    if (user?.banned) return fail(res, 'google_banned');
+
     if (user) {
       const set = { googleId: g.sub, avatar: g.picture || user.avatar || null };
       if (!user.apiKeyHash || !safeDecryptKey(user.encryptedApiKey)) {
