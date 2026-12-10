@@ -15,3 +15,6 @@ export const ENCRYPTION_KEY = "shaggy_super_secret_key_32_bytes_!";
 
 export const TURNSTILE_SITE_KEY = "0x4AAAAAAGoB-mie1MhI7xSA"; 
 export const TURNSTILE_SECRET_KEY = "0x4AAAAAAGoB-p1pcLfn2iCzhD8LgDTR_Lo"; 
+
+export const GOOGLE_CLIENT_ID = "997965262125-ul09qsqf7ti796jaa14f5sktdo4vku6e.apps.googleusercontent.com";
+export const GOOGLE_CLIENT_SECRET = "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";
