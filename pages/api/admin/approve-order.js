@@ -1,20 +1,21 @@
 import clientPromise from '../../../lib/db';
 import { ObjectId } from 'mongodb';
 import { parse } from 'cookie';
+import { ADMIN_EMAIL } from '../../../config';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).end();
   const { orderId } = req.body;
   
   const cookies = parse(req.headers.cookie || '');
-  const apiKey = cookies.shaggy_token;
+  const apiKeyHash = cookies.shaggy_token;
 
   try {
     const client = await clientPromise;
     const db = client.db("shaggy_api");
     
-    const adminUser = await db.collection("users").findOne({ apiKeyHash: apiKey });
-    if (!adminUser || adminUser.email !== process.env.ADMIN_EMAIL) return res.status(403).json({ error: "Admin only" });
+    const adminUser = await db.collection("users").findOne({ apiKeyHash });
+    if (!adminUser || adminUser.email !== ADMIN_EMAIL) return res.status(403).json({ error: "Admin only" });
 
     const order = await db.collection("orders").findOne({ _id: new ObjectId(orderId) });
     if (!order) return res.status(404).json({ error: "Order not found" });
