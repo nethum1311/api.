@@ -26,13 +26,16 @@ export default function Rules() {
             <div className="glass-panel p-6 rounded-2xl border border-white/10">
               <div className="flex items-center gap-3 mb-4">
                 <div className="bg-red-500/20 p-2 rounded-lg"><Zap className="text-red-500" /></div>
-                <h2 className="text-xl font-bold">1. Account Activation & Expiry</h2>
+                <h2 className="text-xl font-bold">1. Free Requests, Activation & Expiry</h2>
               </div>
               <ul className="list-disc list-inside text-gray-300 space-y-2 text-sm">
-                <li>New accounts are granted 150 free requests upon registration.</li>
-                <li>To keep your account active, you must watch <b>2 ads</b> within the free page.</li>
-                <li>If you do not activate/watch ads within <b>3 days</b>, your remaining requests will automatically be reset to 0.</li>
-                <li>Daily claim and Spin wheel features are only available for activated accounts.</li>
+                <li>New accounts get <b>150 free requests</b> on registration. These also expire after 3 days.</li>
+                <li>On the <b>Free Requests</b> page, open both sponsor links and stay on each page for at least <b>5 seconds</b>. If you come back earlier, the task is not counted.</li>
+                <li>After both sponsors are completed you can claim <b>1,000 free requests</b> once every 24 hours, and use the Lucky Spin once a day.</li>
+                <li>Every claimed batch of requests <b>expires automatically 3 days after it is claimed</b>. Any unused requests in that batch are removed.</li>
+                <li>Your account stays <b>active for 3 days</b> after each daily claim. Come back and claim again to stay active.</li>
+                <li>Active accounts can keep claiming every day with <b>no overall limit</b>, so regular users can get unlimited free requests.</li>
+                <li>Requests you <b>purchase</b> or receive from the admin never expire. Free requests are always used first.</li>
               </ul>
             </div>
 
