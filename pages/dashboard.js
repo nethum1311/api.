@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { useRouter } from 'next/router';
 import { useAuth } from '../context/AuthContext';
 import Sidebar from '../components/Sidebar';
 import Navbar from '../components/Navbar';
-import { Copy, CheckCircle2, Key, Activity, Shield, Zap, RefreshCw, Book, Gift, ShoppingBag } from 'lucide-react';
+import { Copy, CheckCircle2, Key, Activity, Shield, Zap, RefreshCw, Book, Gift, ShoppingBag, Loader2 } from 'lucide-react';
 import axios from 'axios';
 import Link from 'next/link';
 
@@ -11,11 +12,19 @@ export default function Dashboard() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const [rotating, setRotating] = useState(false);
+  const router = useRouter();
+
+  // ලොග් වෙලා නැත්නම් ලොගින් පේජ් එකට යවනවා
+  useEffect(() => {
+    if (!loading && !user) {
+      router.push('/login');
+    }
+  }, [user, loading, router]);
 
   if (loading) {
     return (
       <div className="min-h-screen bg-[#050505] flex justify-center items-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-red-500"></div>
+        <Loader2 className="animate-spin text-red-500" size={48} />
       </div>
     );
   }
@@ -47,12 +56,10 @@ export default function Dashboard() {
       <Navbar toggleSidebar={() => setIsSidebarOpen(true)} />
       
       <div className="flex-1 lg:ml-[280px] w-full pt-16 lg:pt-0 p-4 md:p-10 relative">
-        {/* Background Glow */}
         <div className="absolute top-0 right-0 w-[400px] h-[400px] bg-red-600/5 rounded-full blur-[100px] pointer-events-none"></div>
 
         <div className="max-w-5xl mx-auto space-y-6 relative z-10">
           
-          {/* Header */}
           <div className="flex justify-between items-end">
             <div>
               <h1 className="text-3xl font-bold mb-1">Dashboard</h1>
@@ -65,7 +72,6 @@ export default function Dashboard() {
             )}
           </div>
 
-          {/* Profile Card */}
           <div className="glass-panel p-6 md:p-8 rounded-3xl border border-white/5 relative overflow-hidden">
             <div className="flex items-center gap-5 relative z-10">
               <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-red-600 to-red-900 flex items-center justify-center text-3xl font-black shadow-[0_0_20px_rgba(220,38,38,0.4)]">
@@ -88,7 +94,6 @@ export default function Dashboard() {
             </div>
           </div>
 
-          {/* Stats Grid */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div className="glass-panel p-6 rounded-2xl border border-white/5 flex items-center gap-4">
               <div className="bg-red-500/10 p-3 rounded-xl"><Activity className="text-red-500" size={24}/></div>
@@ -113,7 +118,6 @@ export default function Dashboard() {
             </div>
           </div>
 
-          {/* API Key Section */}
           <div className="glass-panel p-6 md:p-8 rounded-3xl border border-red-500/20">
             <h3 className="text-xl font-bold mb-2 flex items-center gap-2"><Key size={20} className="text-red-500"/> Your API Key</h3>
             <p className="text-gray-400 text-sm mb-6">Use this key as the <code className="text-red-400 bg-red-500/10 px-2 py-1 rounded">api_key</code> parameter in every request. Never share it.</p>
@@ -133,7 +137,6 @@ export default function Dashboard() {
             </div>
           </div>
 
-          {/* Quick Links */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
              <Link href="/docs" className="glass-panel p-5 rounded-2xl border border-white/5 hover:border-red-500/30 transition-colors flex items-center gap-4 btn-press">
                 <div className="bg-red-500/10 p-3 rounded-xl"><Book className="text-red-500" size={24}/></div>
