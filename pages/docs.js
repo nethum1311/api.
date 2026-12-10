@@ -5,34 +5,42 @@ import { Play, X, Loader2, Copy, CheckCircle2, Search, Code, Terminal, FileJson 
 import axios from 'axios';
 import { useAuth } from '../context/AuthContext';
 
-// මේක තමයි ඔයාගේ Endpoint ලිස්ට් එක. මේක අනිවාර්යයෙන්ම තියෙන්න ඕනේ.
 const apiEndpoints = [
   // SinhalaSub
-  { site: 'sinhalasub', type: 'search', name: 'Movie Search', path: '/v1/media/search', params: [{ name: 'q', defaultValue: 'spider' }] },
-  { site: 'sinhalasub', type: 'movie', name: 'Movie Info', path: '/v1/media/info', params: [{ name: 'url', defaultValue: 'https://sinhalasub.lk/movies/spider-man-2002-sinhala-subtitles/' }] },
-  { site: 'sinhalasub', type: 'tvshow', name: 'TV Show Info', path: '/v1/media/tvshow', params: [{ name: 'url', defaultValue: 'https://sinhalasub.lk/tvshows/game-of-thrones-2011-sinhala-subtitles/' }] },
-  { site: 'sinhalasub', type: 'dl', name: 'Movie Download', path: '/v1/media/dl', params: [{ name: 'url', defaultValue: 'https://sinhalasub.lk/links/dblodnfudz/' }] },
-
-  // Cartoons
-  { site: 'sinhalacartoons', type: 'search', name: 'Cartoon Search', path: '/v1/cartoons/search', params: [{ name: 'q', defaultValue: 'ben' }] },
-  { site: 'sinhalacartoons', type: 'info', name: 'Cartoon Info', path: '/v1/cartoons/info', params: [{ name: 'url', defaultValue: 'https://sinhalacartoons.com/the-bad-guys-2-sinhala-dubbed/' }] },
+  { site: 'sinhalasub', type: 'search', name: 'SinhalaSub Search', path: '/v1/media/search', params: [{ name: 'q', defaultValue: 'spider' }] },
+  { site: 'sinhalasub', type: 'movie', name: 'SinhalaSub Movie', path: '/v1/media/movie', params: [{ name: 'url', defaultValue: 'https://sinhalasub.lk/movies/spider-man-2002-sinhala-subtitles/' }] },
+  { site: 'sinhalasub', type: 'tvshow', name: 'SinhalaSub TV Show', path: '/v1/media/tvshow', params: [{ name: 'url', defaultValue: 'https://sinhalasub.lk/tvshows/game-of-thrones-2011-sinhala-subtitles/' }] },
+  { site: 'sinhalasub', type: 'episode', name: 'SinhalaSub Episode', path: '/v1/media/episode', params: [{ name: 'url', defaultValue: 'https://sinhalasub.lk/episodes/game-of-thrones-s08e01/' }] },
+  { site: 'sinhalasub', type: 'dl', name: 'SinhalaSub Download', path: '/v1/media/dl', params: [{ name: 'url', defaultValue: 'https://sinhalasub.lk/links/dblodnfudz/' }] },
 
   // CineSubz
   { site: 'cinesubz', type: 'search', name: 'CineSubz Search', path: '/v1/cine/search', params: [{ name: 'q', defaultValue: 'spider' }] },
   { site: 'cinesubz', type: 'movie', name: 'CineSubz Movie', path: '/v1/cine/movie', params: [{ name: 'url', defaultValue: 'https://cinesubz.lk/movies/spider-man-brand-new-day-2026-sinhala-subtitles/' }] },
+  { site: 'cinesubz', type: 'tvshow', name: 'CineSubz TV Show', path: '/v1/cine/tvshow', params: [{ name: 'url', defaultValue: 'https://cinesubz.lk/tvshows/game-of-thrones-2011-sinhala-subtitles/' }] },
+  { site: 'cinesubz', type: 'episode', name: 'CineSubz Episode', path: '/v1/cine/episode', params: [{ name: 'url', defaultValue: 'https://cinesubz.lk/episodes/game-of-thrones-s01-e01/' }] },
+  { site: 'cinesubz', type: 'dl', name: 'CineSubz Download', path: '/v1/cine/dl', params: [{ name: 'url', defaultValue: 'https://cinesubz.lk/zt-links/okeb01c4os/' }] },
 
   // CineVibes
   { site: 'cinevibes', type: 'search', name: 'CineVibes Search', path: '/v1/vibes/search', params: [{ name: 'q', defaultValue: 'microstar' }] },
   { site: 'cinevibes', type: 'info', name: 'CineVibes Info', path: '/v1/vibes/info', params: [{ name: 'url', defaultValue: 'https://cinevibes.lk/movie/microstar-2026' }] },
+  { site: 'cinevibes', type: 'tvshow', name: 'CineVibes TV Show', path: '/v1/vibes/tvshow', params: [{ name: 'url', defaultValue: 'https://cinevibes.lk/tv-show/the-legend-of-korra-2012' }] },
+  { site: 'cinevibes', type: 'episode', name: 'CineVibes Episode', path: '/v1/vibes/episode', params: [{ name: 'url', defaultValue: 'https://cinevibes.lk/episode/the-legend-of-korra-2012/1x1' }] },
+  { site: 'cinevibes', type: 'dl', name: 'CineVibes Download', path: '/v1/vibes/dl', params: [{ name: 'url', defaultValue: 'https://cinevibes.lk/movie/microstar-2026' }] },
 
-  // Social & AI (Supun API)
-  { site: 'api/download/facebook', type: 'dl', name: 'Facebook Download', path: '/v1/social/dl', params: [{ name: 'url', defaultValue: 'https://www.facebook.com/facebook/videos/10153231379946729/' }] },
+  // Cartoons
+  { site: 'sinhalacartoons', type: 'search', name: 'Cartoons Search', path: '/v1/cartoons/search', params: [{ name: 'q', defaultValue: 'ben' }] },
+  { site: 'sinhalacartoons', type: 'info', name: 'Cartoons Info', path: '/v1/cartoons/info', params: [{ name: 'url', defaultValue: 'https://sinhalacartoons.com/the-bad-guys-2-sinhala-dubbed/' }] },
+  { site: 'sinhalacartoons', type: 'tvshow', name: 'Cartoons TV Show', path: '/v1/cartoons/tvshow', params: [{ name: 'url', defaultValue: 'https://sinhalacartoons.com/ben-10-omniverse-season-8/' }] },
+  { site: 'sinhalacartoons', type: 'dl', name: 'Cartoons Download', path: '/v1/cartoons/dl', params: [{ name: 'url', defaultValue: 'https://sinhalacartoons.com/the-bad-guys-2-sinhala-dubbed/' }] },
+
+  // Social & AI (Supun)
+  { site: 'api/tiktok', type: 'dl', name: 'TikTok Download', path: '/v1/social/tiktok', params: [{ name: 'url', defaultValue: 'https://www.tiktok.com/@tiktok/video/7106594312292453675' }] },
+  { site: 'api/tiktok', type: 'search', name: 'TikTok Search', path: '/v1/social/tiktok-search', params: [{ name: 'q', defaultValue: 'car' }] },
+  { site: 'api/download/facebook', type: 'dl', name: 'Facebook Download', path: '/v1/social/fb', params: [{ name: 'url', defaultValue: 'https://www.facebook.com/facebook/videos/10153231379946729/' }] },
   { site: 'api/ai/ai', type: 'openai', name: 'AI Chat', path: '/v1/ai/chat', params: [{ name: 'q', defaultValue: 'Hi' }] },
-  
-  // Pastpapers (Supun API)
   { site: 'api/pastpapers', type: 'pastpapers', name: 'Pastpapers Search', path: '/v1/papers/search', params: [{ name: 'q', defaultValue: 'Ict' }] },
   
-  // YouTube (Laksidu & Supun)
+  // YouTube
   { site: 'api/yt', type: 'search', name: 'YouTube Search', path: '/v1/yt/search', params: [{ name: 'q', defaultValue: 'sinhala song' }] },
   { site: 'api', type: 'ytmp3', name: 'YouTube MP3', path: '/v1/yt/mp3', params: [{ name: 'url', defaultValue: 'https://youtu.be/q3QcfUL3O2c' }] },
   { site: 'api/download/ytmp4', type: 'dl', name: 'YouTube MP4', path: '/v1/yt/mp4', params: [{ name: 'url', defaultValue: 'https://youtu.be/rQ56DAQRhNs' }] },
