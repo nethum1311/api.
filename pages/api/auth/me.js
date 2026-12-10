@@ -19,6 +19,7 @@ export default async function handler(req, res) {
     const db = client.db("shaggy_api");
     let user = await db.collection("users").findOne({ apiKeyHash });
     if (!user) return res.status(401).json({ error: "Session expired" });
+    if (user.banned) return res.status(401).json({ error: "Account banned" });
     user = await expireCredits(db, user);
 
     // Online users ලා බලන්න lastSeen එක update කරනවා (විනාඩියකට එක පාරක් විතරයි)
