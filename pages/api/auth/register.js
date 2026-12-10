@@ -21,6 +21,9 @@ export default async function handler(req, res) {
   if (!isHuman) return res.status(400).json({ error: "Security verification failed." });
 
   if (!username || !password || !email) return res.status(400).json({ error: "Required fields missing" });
+  
+  // පාස්වර්ඩ් එකේ අවම දිග බලනවා
+  if (password.length < 6) return res.status(400).json({ error: "Password must be at least 6 characters long." });
 
   try {
     const client = await clientPromise;
@@ -28,6 +31,9 @@ export default async function handler(req, res) {
 
     const existingUser = await db.collection("users").findOne({ username });
     if (existingUser) return res.status(400).json({ error: "Username already exists" });
+
+    const existingEmail = await db.collection("users").findOne({ email });
+    if (existingEmail) return res.status(400).json({ error: "Email already registered" });
 
     const rawApiKey = `shaggy_${crypto.randomBytes(16).toString('hex')}`;
     const encryptedApiKey = encryptKey(rawApiKey);
@@ -41,5 +47,9 @@ export default async function handler(req, res) {
     });
 
     res.status(201).json({ message: "Success", apiKey: rawApiKey });
-  } catch (error) { res.status(500).json({ error: "Server error" }); }
+  } catch (error) { 
+    console.error("Register API Error:", error);
+    // මෙතනින් ඇත්තම Error එක Frontend එකට යනවා
+    res.status(500).json({ error: "Server error", details: error.message }); 
+  }
 }
