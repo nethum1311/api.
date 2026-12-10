@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { useRouter } from 'next/router';
-import { Home, Book, ShoppingBag, LogOut, X, Shield, LogIn, AlertTriangle, Gift } from 'lucide-react';
+import { Home, Book, ShoppingBag, LogOut, X, Shield, LogIn, AlertTriangle, Gift, Activity } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
 export default function Sidebar({ isOpen, setIsOpen }) {
@@ -12,6 +12,7 @@ export default function Sidebar({ isOpen, setIsOpen }) {
     { name: 'API Docs', icon: Book, path: '/docs' },
     { name: 'Free Requests', icon: Gift, path: '/free' },
     { name: 'Request Shop', icon: ShoppingBag, path: '/pricing' },
+    { name: 'System Status', icon: Activity, path: '/status' },
     { name: 'Rules', icon: AlertTriangle, path: '/rules' },
   ];
 
