@@ -4,6 +4,7 @@ import Sidebar from '../components/Sidebar';
 import { X, Zap, User, Mail, Tag, CreditCard, Upload, Send } from 'lucide-react';
 import axios from 'axios';
 import { useAuth } from '../context/AuthContext';
+import { useToast } from '../components/Toast';
 
 const packages = [
   { id: 1, name: 'Starter Pack', reqs: '2,000', price: 200, desc: 'Perfect for testing' },
@@ -14,6 +15,7 @@ const packages = [
 export default function Pricing() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const { user } = useAuth();
+  const { toast } = useToast();
   const [selectedPackage, setSelectedPackage] = useState(null);
   const [paymentMethod, setPaymentMethod] = useState('ezcash');
   const [receipt, setReceipt] = useState(null);
@@ -30,7 +32,7 @@ export default function Pricing() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!receipt) return alert("Please upload the payment receipt!");
+    if (!receipt) return toast.warning('Please upload the payment receipt.');
     
     setLoading(true);
     const formData = new FormData(e.target);
@@ -44,10 +46,10 @@ export default function Pricing() {
         paymentMethod: paymentMethod,
         receiptBase64: receipt
       });
-      alert("Order submitted successfully! Admin will verify it soon.");
+      toast.success('Admin will verify your payment soon.', 'Order submitted');
       setSelectedPackage(null);
     } catch (error) {
-      alert("Something went wrong. Please try again.");
+      toast.error('Something went wrong. Please try again.');
     }
     setLoading(false);
   };
