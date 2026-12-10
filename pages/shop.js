@@ -3,6 +3,7 @@ import Sidebar from '../components/Sidebar';
 import { Menu, CheckCircle, Zap } from 'lucide-react';
 import { useRouter } from 'next/router';
 import axios from 'axios';
+import { useToast } from '../components/Toast';
 
 const plans = [
   { name: 'Starter', reqs: '2000', price: '200', color: 'border-blue-500/30' },
@@ -14,6 +15,7 @@ export default function Shop() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [user, setUser] = useState(null);
   const router = useRouter();
+  const { toast } = useToast();
 
   useEffect(() => {
     const savedUser = localStorage.getItem('shaggy_user');
@@ -23,7 +25,7 @@ export default function Shop() {
   const handleBuy = (plan) => {
     // මෙතනදී අපි Telegram Bot එකට request එකක් යවනවා Payment එක verify කරන්න
     // ඒත් දැනට අපි alert එකක් දාමු
-    alert(`Payment for ${plan.name} Plan (Rs. ${plan.price}) - Please contact Admin via Telegram to complete payment.`);
+    toast.info(`Contact the admin on Telegram to pay Rs. ${plan.price} for the ${plan.name} plan.`, 'Complete your payment');
     window.open('https://t.me/yourtelegramusername', '_blank'); // ඔයාගේ ටෙලිග්‍රෑම් ලින්ක් එක දාන්න
   };
 
