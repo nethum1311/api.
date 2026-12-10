@@ -28,7 +28,7 @@ export default async function handler(req, res) {
     res.status(200).json({ 
       username: user.username, 
       email: user.email, 
-      apiKey: decryptKey(user.encryptedApiKey), 
+      apiKey: decryptKey(user.encryptedApiKey), // මෙතනින් තමයි ඇත්තම කී එක හදන්නේ
       requestsRemaining: user.requestsRemaining, 
       role: user.email === ADMIN_EMAIL ? 'admin' : 'user', 
       isActive: isActive 
