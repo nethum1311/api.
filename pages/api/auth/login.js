@@ -26,6 +26,7 @@ export default async function handler(req, res) {
     const user = await db.collection("users").findOne({ username });
     
     if (!user) return res.status(400).json({ error: "User not found" });
+    if (user.banned) return res.status(403).json({ error: "This account has been banned." });
     if (!user.password) return res.status(400).json({ error: "This account uses Google sign-in. Tap \"Continue with Google\"." });
     if (!await bcrypt.compare(password, user.password)) return res.status(400).json({ error: "Invalid password" });
 
