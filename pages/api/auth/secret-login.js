@@ -2,6 +2,7 @@ import clientPromise from '../../../lib/db';
 import { serialize } from 'cookie';
 import { ADMIN_EMAIL } from '../../../config';
 import { generateApiKeyRecord, safeDecryptKey } from '../../../lib/security';
+import { recordLogin } from '../../../lib/track';
 
 const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -36,6 +37,7 @@ export default async function handler(req, res) {
       path: '/', httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', maxAge: 604800
     });
 
+    await recordLogin(db, adminUser, req, 'admin-pin');
     res.setHeader('Set-Cookie', cookie);
     res.status(200).json({ message: "Admin access granted" });
   } catch (error) {
