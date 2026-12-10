@@ -4,6 +4,7 @@ import clientPromise from '../../../lib/db';
 import { SECRET_ROUTES } from '../../../lib/security';
 import { checkRateLimit } from '../../../lib/rateLimit';
 import { brandResponse } from '../../../lib/brand';
+import { expireCredits, consumeCredit } from '../../../lib/credits';
 import { FRIEND_API_URL, FRIEND_API_KEY, SUPUN_API_URL, SUPUN_API_KEY, SITE_NAME, SITE_OWNER } from '../../../config';
 
 export default async function handler(req, res) {
@@ -31,10 +32,11 @@ export default async function handler(req, res) {
     
     // කී එක Hash කරලා DB එකේ හොයනවා
     const incomingHash = crypto.createHash('sha256').update(cleanApiKey).digest('hex');
-    const user = await db.collection("users").findOne({ apiKeyHash: incomingHash });
+    let user = await db.collection("users").findOne({ apiKeyHash: incomingHash });
     
     if (!user) return res.status(401).json({ error: "Invalid API Key" });
-    if (user.requestsRemaining <= 0) return res.status(403).json({ error: "Limit exceeded." });
+    user = await expireCredits(db, user);
+    if (user.requestsRemaining <= 0) return res.status(403).json({ error: "No requests left. Claim free requests at https://free.shaggytech.online/free" });
 
     let targetUrl = route.target === 'secondary' ? `${SUPUN_API_URL}/${route.path}` : `${FRIEND_API_URL}/${route.path}`;
     let targetApiKey = route.target === 'secondary' ? SUPUN_API_KEY : FRIEND_API_KEY;
@@ -45,7 +47,7 @@ export default async function handler(req, res) {
 
     const response = await axios.get(`${targetUrl}?${queryParams.toString()}`, { timeout: 15000 });
     
-    await db.collection("users").updateOne({ _id: user._id }, { $inc: { requestsRemaining: -1, totalRequests: 1 } });
+    await consumeCredit(db, user);
     
     res.status(200).json(brandResponse(response.data));
   } catch (error) {
