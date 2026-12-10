@@ -3,6 +3,7 @@ import bcrypt from 'bcryptjs';
 import crypto from 'crypto';
 import axios from 'axios';
 import { encryptKey } from '../../../lib/security';
+import { newBatch } from '../../../lib/credits';
 import { TURNSTILE_SECRET_KEY } from '../../../config';
 
 async function verifyTurnstile(token) {
@@ -41,7 +42,8 @@ export default async function handler(req, res) {
 
     await db.collection("users").insertOne({
       username, email, password: await bcrypt.hash(password, 10), 
-      encryptedApiKey, apiKeyHash, requestsRemaining: 150, 
+      encryptedApiKey, apiKeyHash, requestsRemaining: 150,
+      freeBatches: [newBatch(150, 'welcome')], 
       totalRequests: 0, createdAt: new Date(),
       lastAdWatch: new Date() 
     });
