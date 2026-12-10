@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import { useAuth } from '../context/AuthContext';
+import { useToast } from '../components/Toast';
 import Sidebar from '../components/Sidebar';
 import Navbar from '../components/Navbar';
 import { Copy, CheckCircle2, Key, Activity, Shield, Zap, RefreshCw, Book, Gift, ShoppingBag, Loader2 } from 'lucide-react';
@@ -13,6 +14,7 @@ export default function Dashboard() {
   const [copied, setCopied] = useState(false);
   const [rotating, setRotating] = useState(false);
   const router = useRouter();
+  const { toast, confirm } = useToast();
 
   // ලොග් වෙලා නැත්නම් ලොගින් පේජ් එකට යවනවා
   useEffect(() => {
@@ -38,14 +40,14 @@ export default function Dashboard() {
   };
 
   const rotateKey = async () => {
-    if (!confirm("Are you sure? Your old API Key will stop working immediately.")) return;
+    if (!(await confirm({ title: 'Rotate API key?', message: 'Your old API key will stop working immediately.', confirmText: 'Rotate', danger: true }))) return;
     setRotating(true);
     try {
       await axios.post('/api/auth/rotate-key');
       await mutate(); // අලුත් ඩේටා ගන්නවා
-      alert("API Key Rotated Successfully!");
+      toast.success('Your new API key is ready.', 'Key rotated');
     } catch (error) {
-      alert("Failed to rotate key.");
+      toast.error('Failed to rotate key.');
     }
     setRotating(false);
   };
