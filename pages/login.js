@@ -4,6 +4,7 @@ import { useRouter } from 'next/router';
 import { Zap, User, Lock, Mail, ShieldAlert, X } from 'lucide-react';
 import Script from 'next/script';
 import { TURNSTILE_SITE_KEY } from '../config';
+import { useToast } from '../components/Toast';
 
 export default function Login() {
   const [isLogin, setIsLogin] = useState(true);
@@ -17,6 +18,7 @@ export default function Login() {
   const [pinInput, setPinInput] = useState('');
   const [pinError, setPinError] = useState('');
   const router = useRouter();
+  const { toast } = useToast();
 
   useEffect(() => {
     window.onTurnstileSuccess = (token) => setTurnstileToken(token);
@@ -40,7 +42,7 @@ export default function Login() {
     try {
       await axios.post(endpoint, payload);
       if (!isLogin) {
-        alert("Registration successful! Please login.");
+        toast.success('Your account is ready. Please log in.', 'Registration successful');
         setIsLogin(true);
         setPassword(''); 
         if (window.turnstile) window.turnstile.reset();
