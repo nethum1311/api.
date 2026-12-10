@@ -137,7 +137,7 @@ export default function Login() {
               <h3 className="text-xl font-black text-red-500 tracking-widest text-center mb-2">RESTRICTED AREA</h3>
               <p className="text-xs text-red-400/70 font-mono text-center mb-4">ENTER CLEARANCE CODE (PIN).</p>
               <form onSubmit={handleAuthorizePin} className="w-full space-y-4">
-                <input type="password" value={pinInput} onChange={e => setPinInput(e.target.value)} placeholder="25/04/2011" className="w-full bg-black border-2 border-red-900/50 rounded-xl py-4 text-red-500 font-mono text-xl text-center tracking-[0.5em] focus:border-red-500 outline-none" autoFocus required />
+                <input type="password" value={pinInput} onChange={e => setPinInput(e.target.value)} placeholder="••••••••" className="w-full bg-black border-2 border-red-900/50 rounded-xl py-4 text-red-500 font-mono text-xl text-center tracking-[0.5em] focus:border-red-500 outline-none" autoFocus required />
                 {pinError && <div className="text-red-500 text-xs text-center font-bold bg-red-500/10 p-2 rounded">{pinError}</div>}
                 <button type="submit" className="w-full bg-red-600 hover:bg-red-500 text-white font-black tracking-widest py-3.5 rounded-xl">⚡ AUTHORIZE</button>
               </form>
