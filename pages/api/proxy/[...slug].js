@@ -1,4 +1,5 @@
 import axios from 'axios';
+import crypto from 'crypto';
 import clientPromise from '../../../lib/db';
 import { SECRET_ROUTES } from '../../../lib/security';
 import { checkRateLimit } from '../../../lib/rateLimit';
@@ -13,7 +14,10 @@ export default async function handler(req, res) {
   if (!slug || slug.length === 0) return res.status(400).json({ error: "Invalid Request" });
   if (!api_key) return res.status(401).json({ error: "API Key required." });
 
-  const rate = await checkRateLimit(api_key);
+  // ඉඩ තිබ්බොත් අයින් කරලා චෙක් කරනවා
+  const cleanApiKey = api_key.trim();
+
+  const rate = await checkRateLimit(cleanApiKey);
   if (!rate.isAllowed) return res.status(429).json({ error: "Rate limit exceeded. Max 60/min." });
 
   const fullPath = slug.join('/'); 
@@ -24,7 +28,10 @@ export default async function handler(req, res) {
     const client = await clientPromise;
     const db = client.db("shaggy_api");
     
-    const user = await db.collection("users").findOne({ apiKeyHash: api_key });
+    // කී එක Hash කරලා DB එකේ හොයනවා
+    const incomingHash = crypto.createHash('sha256').update(cleanApiKey).digest('hex');
+    const user = await db.collection("users").findOne({ apiKeyHash: incomingHash });
+    
     if (!user) return res.status(401).json({ error: "Invalid API Key" });
     if (user.requestsRemaining <= 0) return res.status(403).json({ error: "Limit exceeded." });
 
@@ -46,6 +53,7 @@ export default async function handler(req, res) {
 
     res.status(200).json(dataToSend);
   } catch (error) {
+    console.error("Proxy Error:", error.message);
     res.status(500).json({ error: "Service temporarily unavailable." });
   }
 }
