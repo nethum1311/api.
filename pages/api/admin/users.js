@@ -16,14 +16,14 @@ export default async function handler(req, res) {
     
     // ඇඩ්මින් චෙක් එක (Hash එකෙන් හොයනවා)
     const adminUser = await db.collection("users").findOne({ apiKeyHash });
-    if (!adminUser || adminUser.email !== ADMIN_EMAIL) {
+    if (!adminUser || (adminUser.email || '').toLowerCase() !== ADMIN_EMAIL.toLowerCase()) {
       return res.status(403).json({ error: "Access Denied. Admin only." });
     }
 
     if (req.method === 'GET') {
       const users = await db.collection("users").find({}).sort({ createdAt: -1 }).toArray();
       const safeUsers = users.map(u => {
-        const { password, encryptedApiKey, ...safeUser } = u;
+        const { password, encryptedApiKey, apiKeyHash, ...safeUser } = u;
         return safeUser;
       });
       res.status(200).json(safeUsers);
