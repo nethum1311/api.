@@ -6,13 +6,15 @@ import Link from 'next/link';
 import useSWR from 'swr';
 import axios from 'axios';
 import { useAuth } from '../context/AuthContext';
+import LiveNumber from '../components/LiveNumber';
+import { ALL_ENDPOINTS } from '../lib/endpoints';
 
 const fetcher = (url) => axios.get(url).then(res => res.data);
 
 export default function Home() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const { user } = useAuth();
-  const { data: stats } = useSWR('/api/stats', fetcher, { refreshInterval: 1000 });
+  const { data: stats } = useSWR('/api/stats', fetcher, { refreshInterval: 2000, dedupingInterval: 1000, revalidateOnFocus: true });
 
   return (
     <div className="min-h-screen bg-[#050505] text-white font-sans flex">
@@ -43,17 +45,18 @@ export default function Home() {
           {/* Live Stats Grid */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-16">
             {[
-              { icon: Box, val: '25+', label: 'API Endpoints', sub: 'Movies, Search & Downloads' }, // ගාන 25+ කළා
-              { icon: Activity, val: stats ? stats.requests : '...', label: 'Total Calls', sub: 'Platform-wide usage' },
-              { icon: ShieldCheck, val: '99.9%', label: 'Uptime', sub: 'Enterprise reliability' },
+              { icon: Box, val: ALL_ENDPOINTS.length, label: 'API Endpoints', sub: 'Movies, AI, Anime & Downloads' },
+              { icon: Activity, val: <LiveNumber value={stats?.requests} />, label: 'Total Calls', sub: 'Updates live', live: true },
+              { icon: ShieldCheck, val: '99.9%', label: 'Uptime', sub: 'View system status', href: '/status' },
               { icon: Zap, val: user ? user.requestsRemaining : '150', label: 'Your Requests', sub: 'Remaining balance' },
             ].map((stat, i) => (
-              <div key={i} className="glass-panel p-5 rounded-2xl">
+              <Link key={i} href={stat.href || '#'} onClick={(e) => !stat.href && e.preventDefault()} className="glass-panel p-5 rounded-2xl relative block">
+                {stat.live && <span className="absolute top-5 right-5 flex items-center gap-1.5 text-[10px] font-bold text-green-400"><span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" /> LIVE</span>}
                 <stat.icon className="text-red-500 mb-4" size={24} />
                 <h3 className="text-2xl font-bold mb-1">{stat.val}</h3>
                 <p className="text-gray-300 text-sm font-medium">{stat.label}</p>
                 <p className="text-gray-600 text-xs mt-1">{stat.sub}</p>
-              </div>
+              </Link>
             ))}
           </div>
         </main>
