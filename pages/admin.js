@@ -121,9 +121,9 @@ export default function AdminPanel() {
                       <button onClick={() => handleAddCoins(u._id, u.requestsRemaining)} className="flex-1 bg-red-600/20 text-red-400 border border-red-500/30 py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1 btn-press hover:bg-red-600/30">
                         <Plus size={14} /> Add Coins
                       </button>
-                      <button onClick={() => handleForceLogout(u._id)} className="flex-1 bg-orange-600/20 text-orange-400 border border-orange-500/30 py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1 btn-press hover:bg-orange-600/30">
+                      {u.email?.toLowerCase() !== user.email?.toLowerCase() && <button onClick={() => handleForceLogout(u._id)} className="flex-1 bg-orange-600/20 text-orange-400 border border-orange-500/30 py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1 btn-press hover:bg-orange-600/30">
                         <LogOut size={14} /> Logout
-                      </button>
+                      </button>}
                     </div>
                   </div>
                 ))}
