@@ -19,6 +19,7 @@ const TITLES = {
   '/profile': 'Profile',
   '/report': 'Report a Problem',
   '/admin': 'Admin Panel',
+  '/status': 'Live System Status',
 };
 
 export default function SeoHead() {
