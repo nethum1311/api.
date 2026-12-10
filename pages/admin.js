@@ -5,7 +5,8 @@ import { useAuth } from '../context/AuthContext';
 import { useToast } from '../components/Toast';
 import { useRouter } from 'next/router';
 import axios from 'axios';
-import { ShieldAlert, Search, MessageSquare, Plus, LogOut, Loader2, CheckCircle, Users, Wifi, Activity, Globe, RefreshCw, MapPin, Smartphone, ExternalLink } from 'lucide-react';
+import { ShieldAlert, Search, MessageSquare, Plus, LogOut, Loader2, CheckCircle, Users, Wifi, Activity, Globe, RefreshCw, MapPin, Smartphone, ExternalLink, MoreVertical, Ban, Trash2, KeyRound, Coins, Radio, BarChart3, ShieldCheck, UserX, Megaphone, Wrench, Save, Power } from 'lucide-react';
+import LiveNumber from '../components/LiveNumber';
 
 const HEALTH_EVERY = 30; // seconds
 const MONITOR_EVERY = 15000;
@@ -44,6 +45,10 @@ export default function AdminPanel() {
   const [pinging, setPinging] = useState(false);
   const [countdown, setCountdown] = useState(HEALTH_EVERY);
   const [sideTab, setSideTab] = useState('logins');
+  const [menuFor, setMenuFor] = useState(null);
+  const [liveCalls, setLiveCalls] = useState(null);
+  const [settings, setSettings] = useState(null);
+  const [savingSettings, setSavingSettings] = useState(false);
 
   const isAdmin = user && user.role === 'admin';
 
@@ -62,6 +67,47 @@ export default function AdminPanel() {
     setFetching(false);
   }, []);
 
+  const fetchSettings = useCallback(async () => {
+    try { const r = await axios.get('/api/admin/settings'); setSettings(r.data); } catch (e) {}
+  }, []);
+
+  const saveSettings = async (patch, msg = 'Settings saved.') => {
+    setSavingSettings(true);
+    try { const r = await axios.post('/api/admin/settings', patch); setSettings(r.data); toast.success(msg); }
+    catch (e) { toast.error('Failed to save settings.'); }
+    setSavingSettings(false);
+  };
+
+  const toggleEndpoint = (path) => {
+    const list = settings?.disabledEndpoints || [];
+    const off = list.includes(path);
+    saveSettings({ disabledEndpoints: off ? list.filter((p) => p !== path) : [...list, path] }, off ? `${path} enabled.` : `${path} disabled.`);
+  };
+
+  const userAction = async (u, action) => {
+    setMenuFor(null);
+    let value;
+    if (action === 'setCoins') {
+      value = await prompt({ title: 'Set exact balance', message: `${u.username} has ${u.requestsRemaining} requests. This replaces the balance and clears free batches.`, inputType: 'number', placeholder: 'New balance', defaultValue: String(u.requestsRemaining || 0), confirmText: 'Set' });
+      if (value === null || value === '') return;
+    } else if (action === 'ban') {
+      value = await prompt({ title: `Ban ${u.username}?`, message: 'They are logged out and their API key stops working.', placeholder: 'Reason (optional)', confirmText: 'Ban' });
+      if (value === null) return;
+    } else {
+      const text = {
+        unban: ['Unban this user?', 'They will be able to log in again.', 'Unban', false],
+        resetKey: ['Reset API key?', 'Their current key stops working immediately and they are logged out.', 'Reset', true],
+        delete: ['Delete this account?', `${u.username} and all their data will be removed. This cannot be undone.`, 'Delete', true],
+      }[action];
+      if (!(await confirm({ title: text[0], message: text[1], confirmText: text[2], danger: text[3] }))) return;
+    }
+    try {
+      await axios.post('/api/admin/user-action', { userId: u._id, action, value });
+      toast.success({ setCoins: 'Balance updated.', ban: 'User banned.', unban: 'User unbanned.', resetKey: 'API key reset.', delete: 'User deleted.' }[action]);
+      fetchData(); fetchMonitor();
+    } catch (e) { toast.error(e.response?.data?.error || 'Action failed.'); }
+  };
+
   const fetchMonitor = useCallback(async () => {
     try { const r = await axios.get('/api/admin/monitor'); setMonitor(r.data); } catch (e) {}
   }, []);
@@ -77,10 +123,11 @@ export default function AdminPanel() {
   // පළමු load එක
   useEffect(() => {
     if (!isAdmin) return;
-    fetchData(); fetchMonitor(); runHealth();
+    fetchData(); fetchMonitor(); fetchSettings(); runHealth();
     const m = setInterval(fetchMonitor, MONITOR_EVERY);
-    return () => clearInterval(m);
-  }, [isAdmin, fetchData, fetchMonitor, runHealth]);
+    const live = setInterval(() => axios.get('/api/stats').then((r) => setLiveCalls(r.data.requests)).catch(() => {}), 2000);
+    return () => { clearInterval(m); clearInterval(live); };
+  }, [isAdmin, fetchData, fetchMonitor, fetchSettings, runHealth]);
 
   // හැම තත්පර 30කටම endpoints ping කරනවා
   useEffect(() => {
@@ -138,11 +185,16 @@ export default function AdminPanel() {
   if (loading || !isAdmin) return <div className="min-h-screen bg-[#050505] flex justify-center items-center"><Loader2 className="animate-spin text-red-500" size={40} /></div>;
 
   const sum = health?.summary;
+  const ms = monitor?.stats;
   const stats = [
-    { icon: Users, label: 'Total users', val: monitor?.stats.totalUsers ?? '…', color: 'text-white' },
-    { icon: Activity, label: 'Active accounts', val: monitor?.stats.activeAccounts ?? '…', color: 'text-green-400' },
-    { icon: Wifi, label: 'Online now', val: monitor?.stats.online ?? '…', color: 'text-blue-400' },
+    { icon: Radio, label: 'Total calls (live)', val: <LiveNumber value={liveCalls ?? ms?.totalCalls} />, color: 'text-white' },
+    { icon: BarChart3, label: 'Calls 24h', val: ms ? `${ms.calls24h.toLocaleString()}` : '…', color: 'text-sky-400', sub: ms ? `${ms.errors24h} errors · ${ms.avgMs} ms avg` : '' },
+    { icon: ShieldCheck, label: 'Success rate 24h', val: ms ? `${ms.successRate}%` : '…', color: ms && ms.successRate < 90 ? 'text-yellow-400' : 'text-green-400' },
     { icon: Globe, label: 'Endpoints up', val: sum ? `${sum.up}/${sum.total}` : '…', color: sum && sum.down ? 'text-red-400' : 'text-green-400' },
+    { icon: Users, label: 'Total users', val: ms?.totalUsers ?? '…', color: 'text-white' },
+    { icon: Activity, label: 'Active accounts', val: ms?.activeAccounts ?? '…', color: 'text-green-400' },
+    { icon: Wifi, label: 'Online now', val: ms?.online ?? '…', color: 'text-blue-400' },
+    { icon: UserX, label: 'Banned', val: ms?.banned ?? '…', color: 'text-red-400' },
   ];
 
   return (
@@ -162,6 +214,7 @@ export default function AdminPanel() {
             <div key={s.label} className="glass-panel p-4 rounded-2xl border border-white/5">
               <div className="flex items-center gap-2 text-gray-500 text-xs mb-1"><s.icon size={14} /> {s.label}</div>
               <p className={`text-2xl font-black ${s.color}`}>{s.val}</p>
+              {s.sub && <p className="text-[11px] text-gray-500 mt-0.5 truncate">{s.sub}</p>}
             </div>
           ))}
         </div>
@@ -175,6 +228,7 @@ export default function AdminPanel() {
                 ['endpoints', `Endpoints${sum ? ` (${sum.up}/${sum.total})` : ''}`],
                 ['orders', `Orders (${orders.length})`],
                 ['reports', `Reports (${reports.length})`],
+                ['settings', settings?.maintenance ? 'Settings ⚠️' : 'Settings'],
               ].map(([id, label]) => (
                 <button key={id} onClick={() => setActiveTab(id)} className={`shrink-0 px-5 py-2 rounded-xl font-bold text-sm btn-press ${activeTab === id ? 'bg-red-600 text-white' : 'bg-white/5 text-gray-400'}`}>{label}</button>
               ))}
@@ -196,11 +250,25 @@ export default function AdminPanel() {
                             <div className="w-11 h-11 rounded-full bg-gradient-to-br from-red-600 to-red-900 flex items-center justify-center font-bold">{u.username?.charAt(0).toUpperCase()}</div>
                             {onlineIds.has(String(u._id)) && <span className="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-green-500 border-2 border-[#0f0f11]" />}
                           </div>
-                          <div className="min-w-0">
-                            <h3 className="font-bold truncate">{u.username}</h3>
+                          <div className="min-w-0 flex-1">
+                            <h3 className="font-bold truncate">{u.username} {u.banned && <span className="ml-1 text-[10px] font-bold text-red-400 bg-red-500/10 border border-red-500/30 px-1.5 py-0.5 rounded">BANNED</span>} {u.googleId && <span className="ml-1 text-[10px] text-gray-400 bg-white/5 px-1.5 py-0.5 rounded">Google</span>}</h3>
                             <p className="text-xs text-gray-400 truncate">{u.email}</p>
                           </div>
+                          <div className="relative">
+                            <button onClick={() => setMenuFor(menuFor === u._id ? null : u._id)} aria-label="More actions" className="p-2 rounded-lg text-gray-400 hover:bg-white/5"><MoreVertical size={18} /></button>
+                            {menuFor === u._id && (
+                              <div className="absolute right-0 top-10 z-20 w-48 rounded-xl border border-white/10 bg-[#111114] shadow-2xl py-1 text-sm">
+                                <MenuItem icon={Coins} label="Set exact balance" onClick={() => userAction(u, 'setCoins')} />
+                                <MenuItem icon={KeyRound} label="Reset API key" onClick={() => userAction(u, 'resetKey')} />
+                                {u.banned
+                                  ? <MenuItem icon={Ban} label="Unban user" onClick={() => userAction(u, 'unban')} />
+                                  : <MenuItem icon={Ban} label="Ban user" danger onClick={() => userAction(u, 'ban')} />}
+                                <MenuItem icon={Trash2} label="Delete account" danger onClick={() => userAction(u, 'delete')} />
+                              </div>
+                            )}
+                          </div>
                         </div>
+                        {u.banned && u.banReason && <p className="text-[11px] text-red-400/80 mb-2">Reason: {u.banReason}</p>}
                         <div className="text-[11px] text-gray-500 space-y-1 mb-3">
                           <p className="flex items-center gap-1.5"><MapPin size={11} /> {u.lastIp ? <button onClick={() => copyIp(u.lastIp)} className="font-mono text-gray-300 hover:text-white">{u.lastIp}</button> : '—'} {u.lastCountry && <span>{flag(u.lastCountry)} {u.lastCity || ''}</span>}</p>
                           <p className="flex items-center gap-1.5"><Activity size={11} /> Seen {ago(u.lastSeen)}</p>
@@ -250,6 +318,12 @@ export default function AdminPanel() {
                             <p className={`text-xs font-bold ${s.text}`}>{s.label}</p>
                             <p className="text-[11px] text-gray-500">{r.ms ? `${r.ms} ms` : '—'}</p>
                           </div>
+                          <button
+                            onClick={() => toggleEndpoint(r.path)}
+                            disabled={savingSettings || !settings}
+                            title={settings?.disabledEndpoints?.includes(r.path) ? 'Disabled for users. Tap to enable.' : 'Enabled. Tap to disable for users.'}
+                            className={`shrink-0 p-2 rounded-lg border btn-press ${settings?.disabledEndpoints?.includes(r.path) ? 'text-red-400 border-red-500/30 bg-red-500/10' : 'text-green-400 border-green-500/20 bg-green-500/5'}`}
+                          ><Power size={14} /></button>
                         </div>
                       );
                     })}
@@ -295,6 +369,63 @@ export default function AdminPanel() {
                 ))}
               </div>
             ))}
+            {activeTab === 'settings' && (
+              <div className="space-y-4">
+                {!settings ? <Spinner /> : (
+                  <>
+                    <div className="glass-panel p-5 rounded-2xl border border-white/5">
+                      <div className="flex items-center gap-2 mb-3"><Megaphone size={18} className="text-red-400" /><h3 className="font-bold">Announcement</h3></div>
+                      <p className="text-xs text-gray-500 mb-3">Shown to every visitor at the bottom of the site. Leave empty to hide it.</p>
+                      <textarea
+                        value={settings.announcement}
+                        onChange={(e) => setSettings({ ...settings, announcement: e.target.value })}
+                        rows={3}
+                        maxLength={500}
+                        placeholder="e.g. New AnimeHeaven endpoints are live!"
+                        className="w-full bg-black/50 border border-gray-800 rounded-xl p-3 text-sm focus:border-red-500 outline-none"
+                      />
+                      <div className="flex flex-wrap gap-2 mt-3">
+                        {['info', 'success', 'warning', 'danger'].map((t) => (
+                          <button key={t} onClick={() => setSettings({ ...settings, announcementType: t })} className={`px-3 py-1.5 rounded-lg text-xs font-bold capitalize border ${settings.announcementType === t ? 'bg-red-600 border-red-500 text-white' : 'bg-white/5 border-white/10 text-gray-400'}`}>{t}</button>
+                        ))}
+                      </div>
+                      <button onClick={() => saveSettings({ announcement: settings.announcement, announcementType: settings.announcementType }, 'Announcement updated.')} disabled={savingSettings} className="mt-4 bg-red-600 hover:bg-red-500 px-5 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 btn-press disabled:opacity-50"><Save size={15} /> Save announcement</button>
+                    </div>
+
+                    <div className={`glass-panel p-5 rounded-2xl border ${settings.maintenance ? 'border-orange-500/40' : 'border-white/5'}`}>
+                      <div className="flex items-center justify-between gap-4">
+                        <div>
+                          <div className="flex items-center gap-2 mb-1"><Wrench size={18} className="text-orange-400" /><h3 className="font-bold">Maintenance mode</h3></div>
+                          <p className="text-xs text-gray-500">All API calls return a maintenance message. The website stays open.</p>
+                        </div>
+                        <button
+                          onClick={async () => {
+                            const on = !settings.maintenance;
+                            if (on && !(await confirm({ title: 'Turn on maintenance?', message: 'Every API request will fail until you turn it off.', confirmText: 'Turn on', danger: true }))) return;
+                            saveSettings({ maintenance: on }, on ? 'Maintenance mode is ON.' : 'Maintenance mode is OFF.');
+                          }}
+                          disabled={savingSettings}
+                          aria-label="Toggle maintenance mode"
+                          className={`relative w-14 h-8 rounded-full shrink-0 transition-colors ${settings.maintenance ? 'bg-orange-500' : 'bg-white/10'}`}
+                        >
+                          <span className={`absolute top-1 w-6 h-6 rounded-full bg-white transition-all ${settings.maintenance ? 'left-7' : 'left-1'}`} />
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="glass-panel p-5 rounded-2xl border border-white/5">
+                      <div className="flex items-center gap-2 mb-1"><Power size={18} className="text-red-400" /><h3 className="font-bold">Disabled endpoints</h3></div>
+                      <p className="text-xs text-gray-500 mb-3">Turn endpoints on or off from the Endpoints tab.</p>
+                      {(settings.disabledEndpoints || []).length === 0
+                        ? <p className="text-sm text-green-400">All endpoints are enabled.</p>
+                        : <div className="flex flex-wrap gap-2">{settings.disabledEndpoints.map((p) => (
+                            <button key={p} onClick={() => toggleEndpoint(p)} className="font-mono text-xs bg-red-500/10 border border-red-500/30 text-red-300 px-2.5 py-1.5 rounded-lg">{p} ✕</button>
+                          ))}</div>}
+                    </div>
+                  </>
+                )}
+              </div>
+            )}
           </div>
 
           {/* ── Side panel: IP tracker + online users ── */}
@@ -343,6 +474,14 @@ export default function AdminPanel() {
         </div>
       </div>
     </div>
+  );
+}
+
+function MenuItem({ icon: Icon, label, onClick, danger }) {
+  return (
+    <button onClick={onClick} className={`w-full flex items-center gap-2.5 px-3 py-2.5 text-left hover:bg-white/5 ${danger ? 'text-red-400' : 'text-gray-200'}`}>
+      <Icon size={15} /> {label}
+    </button>
   );
 }
 
