@@ -1,34 +1,32 @@
-import { createContext, useContext, useState, useEffect } from 'react';
+import { createContext, useContext } from 'react';
 import axios from 'axios';
-import { useRouter } from 'next/router';
 import useSWR from 'swr';
 
 const AuthContext = createContext();
-const fetcher = (url) => axios.get(url).then(res => res.data);
+const fetcher = (url) => axios.get(url, { headers: { 'Cache-Control': 'no-cache' } }).then((res) => res.data);
 
 export function AuthProvider({ children }) {
-  const { data: user, error, mutate } = useSWR('/api/auth/me', fetcher, { 
+  const { data, error, mutate, isLoading } = useSWR('/api/auth/me', fetcher, {
     refreshInterval: 5000,
-    revalidateOnFocus: false 
+    revalidateOnFocus: true,
+    shouldRetryOnError: false,
   });
-  const [loading, setLoading] = useState(true);
-  const router = useRouter();
 
-  useEffect(() => {
-    // user ආවත්, error එකක් ආවත් ලෝඩින් එක නවත්තනවා (හිරවෙන්නේ නෑ)
-    if (user || error) {
-      setLoading(false);
-    }
-  }, [user, error]);
+  // 401/404 ආවොත් පරණ data තියාගන්නේ නෑ - user logout වෙලා කියලා ගන්නවා
+  const status = error?.response?.status;
+  const loggedOut = status === 401 || status === 404;
+  const user = loggedOut ? null : data || null;
+  const loading = isLoading && !data && !error;
 
   const logout = async () => {
-    await axios.post('/api/auth/logout');
-    mutate(null, false);
-    router.push('/login');
+    try { await axios.post('/api/auth/logout'); } catch (e) {}
+    await mutate(undefined, { revalidate: false });
+    // Full reload එකක් - පරණ user cache එක සම්පූර්ණයෙන්ම යනවා
+    window.location.href = '/login';
   };
 
   return (
-    <AuthContext.Provider value={{ user: user || null, setUser: mutate, loading, logout, mutate }}>
+    <AuthContext.Provider value={{ user, setUser: mutate, loading, logout, mutate }}>
       {children}
     </AuthContext.Provider>
   );
