@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import '../styles/globals.css';
 import { AuthProvider } from '../context/AuthContext';
+import { ToastProvider } from '../components/Toast';
+import { useRouter } from 'next/router';
 
 function InitialLoadingScreen() {
   return (
@@ -27,6 +29,17 @@ function InitialLoadingScreen() {
 
 export default function MyApp({ Component, pageProps }) {
   const [initialLoading, setInitialLoading] = useState(true);
+  const router = useRouter();
+
+  // Earn page එකේ ads load වුණාට පස්සේ වෙන page එකකට ගියොත් full reload කරනවා
+  // (එතකොට docs වගේ pages වල ads පේන්නේ නෑ)
+  useEffect(() => {
+    const onRoute = (url) => {
+      if (window.__shaggyAds && !url.startsWith('/free')) window.location.reload();
+    };
+    router.events.on('routeChangeComplete', onRoute);
+    return () => router.events.off('routeChangeComplete', onRoute);
+  }, [router]);
 
   useEffect(() => {
     // තත්පර 2.5ක් ලෝඩින් එක පෙන්නනවා
@@ -37,8 +50,10 @@ export default function MyApp({ Component, pageProps }) {
   if (initialLoading) return <InitialLoadingScreen />;
 
   return (
-    <AuthProvider>
-      <Component {...pageProps} />
-    </AuthProvider>
+    <ToastProvider>
+      <AuthProvider>
+        <Component {...pageProps} />
+      </AuthProvider>
+    </ToastProvider>
   );
 }
