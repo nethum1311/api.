@@ -4,57 +4,21 @@ import Navbar from '../components/Navbar';
 import { Play, X, Loader2, Copy, CheckCircle2, Search, Code, Terminal, FileJson } from 'lucide-react';
 import axios from 'axios';
 import { useAuth } from '../context/AuthContext';
+import { useToast } from '../components/Toast';
 
-const apiEndpoints = [
-  // SinhalaSub
-  { site: 'sinhalasub', type: 'search', name: 'SinhalaSub Search', path: '/v1/media/search', params: [{ name: 'q', defaultValue: 'spider' }] },
-  { site: 'sinhalasub', type: 'movie', name: 'SinhalaSub Movie', path: '/v1/media/movie', params: [{ name: 'url', defaultValue: 'https://sinhalasub.lk/movies/spider-man-2002-sinhala-subtitles/' }] },
-  { site: 'sinhalasub', type: 'tvshow', name: 'SinhalaSub TV Show', path: '/v1/media/tvshow', params: [{ name: 'url', defaultValue: 'https://sinhalasub.lk/tvshows/game-of-thrones-2011-sinhala-subtitles/' }] },
-  { site: 'sinhalasub', type: 'episode', name: 'SinhalaSub Episode', path: '/v1/media/episode', params: [{ name: 'url', defaultValue: 'https://sinhalasub.lk/episodes/game-of-thrones-s08e01/' }] },
-  { site: 'sinhalasub', type: 'dl', name: 'SinhalaSub Download', path: '/v1/media/dl', params: [{ name: 'url', defaultValue: 'https://sinhalasub.lk/links/dblodnfudz/' }] },
-
-  // CineSubz
-  { site: 'cinesubz', type: 'search', name: 'CineSubz Search', path: '/v1/cine/search', params: [{ name: 'q', defaultValue: 'spider' }] },
-  { site: 'cinesubz', type: 'movie', name: 'CineSubz Movie', path: '/v1/cine/movie', params: [{ name: 'url', defaultValue: 'https://cinesubz.lk/movies/spider-man-brand-new-day-2026-sinhala-subtitles/' }] },
-  { site: 'cinesubz', type: 'tvshow', name: 'CineSubz TV Show', path: '/v1/cine/tvshow', params: [{ name: 'url', defaultValue: 'https://cinesubz.lk/tvshows/game-of-thrones-2011-sinhala-subtitles/' }] },
-  { site: 'cinesubz', type: 'episode', name: 'CineSubz Episode', path: '/v1/cine/episode', params: [{ name: 'url', defaultValue: 'https://cinesubz.lk/episodes/game-of-thrones-s01-e01/' }] },
-  { site: 'cinesubz', type: 'dl', name: 'CineSubz Download', path: '/v1/cine/dl', params: [{ name: 'url', defaultValue: 'https://cinesubz.lk/zt-links/okeb01c4os/' }] },
-
-  // CineVibes
-  { site: 'cinevibes', type: 'search', name: 'CineVibes Search', path: '/v1/vibes/search', params: [{ name: 'q', defaultValue: 'microstar' }] },
-  { site: 'cinevibes', type: 'info', name: 'CineVibes Info', path: '/v1/vibes/info', params: [{ name: 'url', defaultValue: 'https://cinevibes.lk/movie/microstar-2026' }] },
-  { site: 'cinevibes', type: 'tvshow', name: 'CineVibes TV Show', path: '/v1/vibes/tvshow', params: [{ name: 'url', defaultValue: 'https://cinevibes.lk/tv-show/the-legend-of-korra-2012' }] },
-  { site: 'cinevibes', type: 'episode', name: 'CineVibes Episode', path: '/v1/vibes/episode', params: [{ name: 'url', defaultValue: 'https://cinevibes.lk/episode/the-legend-of-korra-2012/1x1' }] },
-  { site: 'cinevibes', type: 'dl', name: 'CineVibes Download', path: '/v1/vibes/dl', params: [{ name: 'url', defaultValue: 'https://cinevibes.lk/movie/microstar-2026' }] },
-
-  // Cartoons
-  { site: 'sinhalacartoons', type: 'search', name: 'Cartoons Search', path: '/v1/cartoons/search', params: [{ name: 'q', defaultValue: 'ben' }] },
-  { site: 'sinhalacartoons', type: 'info', name: 'Cartoons Info', path: '/v1/cartoons/info', params: [{ name: 'url', defaultValue: 'https://sinhalacartoons.com/the-bad-guys-2-sinhala-dubbed/' }] },
-  { site: 'sinhalacartoons', type: 'tvshow', name: 'Cartoons TV Show', path: '/v1/cartoons/tvshow', params: [{ name: 'url', defaultValue: 'https://sinhalacartoons.com/ben-10-omniverse-season-8/' }] },
-  { site: 'sinhalacartoons', type: 'dl', name: 'Cartoons Download', path: '/v1/cartoons/dl', params: [{ name: 'url', defaultValue: 'https://sinhalacartoons.com/the-bad-guys-2-sinhala-dubbed/' }] },
-
-  // Social & AI (Supun)
-  { site: 'api/tiktok', type: 'dl', name: 'TikTok Download', path: '/v1/social/tiktok', params: [{ name: 'url', defaultValue: 'https://www.tiktok.com/@tiktok/video/7106594312292453675' }] },
-  { site: 'api/tiktok', type: 'search', name: 'TikTok Search', path: '/v1/social/tiktok-search', params: [{ name: 'q', defaultValue: 'car' }] },
-  { site: 'api/download/facebook', type: 'dl', name: 'Facebook Download', path: '/v1/social/fb', params: [{ name: 'url', defaultValue: 'https://www.facebook.com/facebook/videos/10153231379946729/' }] },
-  { site: 'api/ai/ai', type: 'openai', name: 'AI Chat', path: '/v1/ai/chat', params: [{ name: 'q', defaultValue: 'Hi' }] },
-  { site: 'api/pastpapers', type: 'pastpapers', name: 'Pastpapers Search', path: '/v1/papers/search', params: [{ name: 'q', defaultValue: 'Ict' }] },
-  
-  // YouTube
-  { site: 'api/yt', type: 'search', name: 'YouTube Search', path: '/v1/yt/search', params: [{ name: 'q', defaultValue: 'sinhala song' }] },
-  { site: 'api', type: 'ytmp3', name: 'YouTube MP3', path: '/v1/yt/mp3', params: [{ name: 'url', defaultValue: 'https://youtu.be/q3QcfUL3O2c' }] },
-  { site: 'api/download/ytmp4', type: 'dl', name: 'YouTube MP4', path: '/v1/yt/mp4', params: [{ name: 'url', defaultValue: 'https://youtu.be/rQ56DAQRhNs' }] },
-];
+import { CATEGORIES } from '../lib/endpoints';
 
 export default function Docs() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const { user, mutate } = useAuth(); 
+  const { toast } = useToast();
   
   const [selectedApi, setSelectedApi] = useState(null);
   const [inputValues, setInputValues] = useState({});
   const [response, setResponse] = useState(null);
   const [loading, setLoading] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
+  const [activeCat, setActiveCat] = useState('all');
   
   const [activeTab, setActiveTab] = useState('response'); 
   const [copiedType, setCopiedType] = useState(null); 
@@ -71,7 +35,7 @@ export default function Docs() {
   };
 
   const sendRequest = async () => {
-    if (!user) return alert("Please login first.");
+    if (!user) return toast.warning('Please log in to try the API.', 'Login required');
     setLoading(true);
     setResponse(null);
     setActiveTab('response'); 
@@ -105,10 +69,18 @@ export default function Docs() {
     setTimeout(() => setCopiedType(null), 2000);
   };
 
-  const filteredEndpoints = apiEndpoints.filter(api => 
-    api.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
-    api.path.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  // Search + category filter
+  const term = searchTerm.trim().toLowerCase();
+  const visibleCats = CATEGORIES
+    .filter((c) => activeCat === 'all' || c.id === activeCat)
+    .map((c) => ({
+      ...c,
+      groups: c.groups
+        .map((g) => ({ ...g, endpoints: g.endpoints.filter((api) => !term || api.name.toLowerCase().includes(term) || api.path.toLowerCase().includes(term) || g.name.toLowerCase().includes(term)) }))
+        .filter((g) => g.endpoints.length),
+    }))
+    .filter((c) => c.groups.length);
+  const totalRoutes = CATEGORIES.reduce((n, c) => n + c.groups.reduce((m, g) => m + g.endpoints.length, 0), 0);
 
   return (
     <div className="min-h-screen bg-[#050505] text-white font-sans flex">
@@ -120,7 +92,7 @@ export default function Docs() {
           <div className="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div>
               <h1 className="text-3xl font-bold mb-2">API Directory</h1>
-              <p className="text-gray-400 text-sm">Select an endpoint to test live. ({filteredEndpoints.length} routes)</p>
+              <p className="text-gray-400 text-sm">Select an endpoint to test live. ({totalRoutes} routes)</p>
             </div>
             {user && (
               <div className="bg-red-500/10 border border-red-500/30 px-4 py-2 rounded-xl flex items-center gap-2 shadow-[0_0_15px_rgba(220,38,38,0.2)]">
@@ -135,19 +107,48 @@ export default function Docs() {
             <input type="text" placeholder="Search API..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} className="w-full bg-[#0f0f11] border border-gray-800 rounded-xl py-3 pl-12 pr-4 text-white focus:border-red-500 outline-none transition-colors" />
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredEndpoints.map((api, i) => (
-              <div key={i} className="glass-panel p-6 rounded-2xl flex flex-col hover:border-red-500/50 transition-colors group">
-                <div className="flex justify-between items-center mb-4">
-                  <span className="bg-green-500/10 text-green-400 text-[10px] font-bold px-2 py-1 rounded border border-green-500/20">ACTIVE</span>
-                  <span className="bg-red-500/10 text-red-400 text-[10px] font-bold px-2 py-1 rounded border border-red-500/20">GET</span>
+          {/* Category chips */}
+          <div className="flex gap-2 overflow-x-auto pb-2 mb-8 -mx-4 px-4 custom-scrollbar">
+            {[{ id: 'all', name: 'All', emoji: '✨' }, ...CATEGORIES].map((c) => (
+              <button key={c.id} onClick={() => setActiveCat(c.id)} className={`shrink-0 px-4 py-2 rounded-xl text-sm font-bold border transition-all btn-press ${activeCat === c.id ? 'bg-red-600 border-red-500 text-white shadow-[0_0_15px_rgba(220,38,38,0.3)]' : 'bg-white/5 border-white/10 text-gray-400 hover:text-white'}`}>
+                <span className="mr-1.5">{c.emoji}</span>{c.name}
+              </button>
+            ))}
+          </div>
+
+          {visibleCats.length === 0 && <p className="text-gray-500 text-center py-16">No endpoints match your search.</p>}
+
+          <div className="space-y-12">
+            {visibleCats.map((cat) => (
+              <section key={cat.id}>
+                <div className="flex items-center gap-3 mb-5">
+                  <span className="text-2xl">{cat.emoji}</span>
+                  <h2 className="text-xl font-bold">{cat.name}</h2>
+                  <div className="flex-1 h-px bg-gradient-to-r from-white/10 to-transparent" />
                 </div>
-                <h3 className="text-lg font-bold mb-1 group-hover:text-red-400 transition-colors">{api.name}</h3>
-                <p className="text-xs text-gray-500 font-mono mb-4 flex-1 break-all">{api.path}</p>
-                <button onClick={() => handleTryLive(api)} className="w-full bg-gradient-to-r from-red-700 to-red-500 hover:from-red-600 hover:to-red-400 text-white text-sm font-bold py-2.5 rounded-lg flex items-center justify-center gap-2 transition-all btn-press shadow-lg shadow-red-900/20">
-                  <Play size={14} /> Try Live
-                </button>
-              </div>
+                <div className="space-y-6">
+                  {cat.groups.map((group) => (
+                    <div key={group.name}>
+                      <p className="text-xs font-bold text-red-400 uppercase tracking-widest mb-3">{group.name}</p>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                        {group.endpoints.map((api) => (
+                          <div key={api.path} className="glass-panel p-5 rounded-2xl flex flex-col hover:border-red-500/50 transition-colors group">
+                            <div className="flex justify-between items-center mb-3">
+                              <span className="bg-red-500/10 text-red-400 text-[10px] font-bold px-2 py-1 rounded border border-red-500/20">GET</span>
+                              <span className="text-[10px] text-gray-500">{api.params.map((p) => p.name).join(' · ')}</span>
+                            </div>
+                            <h3 className="text-base font-bold mb-1 group-hover:text-red-400 transition-colors">{api.name}</h3>
+                            <p className="text-xs text-gray-500 font-mono mb-4 flex-1 break-all">{api.path}</p>
+                            <button onClick={() => handleTryLive(api)} className="w-full bg-gradient-to-r from-red-700 to-red-500 hover:from-red-600 hover:to-red-400 text-white text-sm font-bold py-2.5 rounded-lg flex items-center justify-center gap-2 transition-all btn-press shadow-lg shadow-red-900/20">
+                              <Play size={14} /> Try Live
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </section>
             ))}
           </div>
         </main>
