@@ -3,6 +3,7 @@ import bcrypt from 'bcryptjs';
 import { serialize } from 'cookie';
 import axios from 'axios';
 import { TURNSTILE_SECRET_KEY } from '../../../config';
+import { recordLogin } from '../../../lib/track';
 
 async function verifyTurnstile(token) {
   try {
@@ -31,6 +32,7 @@ export default async function handler(req, res) {
       path: '/', httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', maxAge: 604800
     });
 
+    await recordLogin(db, user, req, 'password');
     res.setHeader('Set-Cookie', cookie);
     res.status(200).json({ message: "Login successful" });
   } catch (error) { res.status(500).json({ error: "Server error" }); }
