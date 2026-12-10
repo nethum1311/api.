@@ -34,6 +34,7 @@ export default function Login() {
       google_email: 'Your Google email is not verified.',
       google_config: 'Google sign-in is not set up yet.',
       google_failed: 'Google sign-in failed. Please try again.',
+      google_banned: 'This account has been banned.',
     };
     setError(messages[code] || 'Sign-in failed.');
     router.replace('/login', undefined, { shallow: true });
