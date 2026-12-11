@@ -5,6 +5,7 @@ import { ToastProvider } from '../components/Toast';
 import { useRouter } from 'next/router';
 import SeoHead from '../components/SeoHead';
 import AnnouncementBar from '../components/AnnouncementBar';
+import AiAssistant from '../components/AiAssistant';
 
 export default function MyApp({ Component, pageProps }) {
   const router = useRouter();
@@ -26,6 +27,7 @@ export default function MyApp({ Component, pageProps }) {
       <AuthProvider>
         <Component {...pageProps} />
         <AnnouncementBar />
+        <AiAssistant />
       </AuthProvider>
     </ToastProvider>
   );
