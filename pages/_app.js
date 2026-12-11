@@ -6,6 +6,7 @@ import { useRouter } from 'next/router';
 import SeoHead from '../components/SeoHead';
 import AnnouncementBar from '../components/AnnouncementBar';
 import AiAssistant from '../components/AiAssistant';
+import RouteLoader from '../components/RouteLoader';
 
 export default function MyApp({ Component, pageProps }) {
   const router = useRouter();
@@ -24,6 +25,7 @@ export default function MyApp({ Component, pageProps }) {
   return (
     <ToastProvider>
       <SeoHead />
+      <RouteLoader />
       <AuthProvider>
         <Component {...pageProps} />
         <AnnouncementBar />
