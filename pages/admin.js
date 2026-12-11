@@ -5,7 +5,7 @@ import { useAuth } from '../context/AuthContext';
 import { useToast } from '../components/Toast';
 import { useRouter } from 'next/router';
 import axios from 'axios';
-import { ShieldAlert, Search, MessageSquare, Plus, LogOut, Loader2, CheckCircle, Users, Wifi, Activity, Globe, RefreshCw, MapPin, Smartphone, ExternalLink, MoreVertical, Ban, Trash2, KeyRound, Coins, Radio, BarChart3, ShieldCheck, UserX, Megaphone, Wrench, Save, Power } from 'lucide-react';
+import { ShieldAlert, Search, MessageSquare, Plus, LogOut, Loader2, CheckCircle, Users, Wifi, Activity, Globe, RefreshCw, MapPin, Smartphone, ExternalLink, MoreVertical, Ban, Trash2, KeyRound, Coins, Radio, BarChart3, ShieldCheck, UserX, Megaphone, Wrench, Save, Power, Sparkles, Image as ImageIcon } from 'lucide-react';
 import LiveNumber from '../components/LiveNumber';
 
 const HEALTH_EVERY = 30; // seconds
@@ -47,6 +47,7 @@ export default function AdminPanel() {
   const [sideTab, setSideTab] = useState('logins');
   const [menuFor, setMenuFor] = useState(null);
   const [liveCalls, setLiveCalls] = useState(null);
+  const [aiUsage, setAiUsage] = useState(null);
   const [settings, setSettings] = useState(null);
   const [savingSettings, setSavingSettings] = useState(false);
 
@@ -65,6 +66,10 @@ export default function AdminPanel() {
     ]);
     setUsers(u.data || []); setOrders(o.data || []); setReports(r.data || []);
     setFetching(false);
+  }, []);
+
+  const fetchAi = useCallback(async () => {
+    try { const r = await axios.get('/api/admin/ai-usage'); setAiUsage(r.data); } catch (e) {}
   }, []);
 
   const fetchSettings = useCallback(async () => {
@@ -123,11 +128,11 @@ export default function AdminPanel() {
   // පළමු load එක
   useEffect(() => {
     if (!isAdmin) return;
-    fetchData(); fetchMonitor(); fetchSettings(); runHealth();
-    const m = setInterval(fetchMonitor, MONITOR_EVERY);
+    fetchData(); fetchMonitor(); fetchSettings(); fetchAi(); runHealth();
+    const m = setInterval(() => { fetchMonitor(); fetchAi(); }, MONITOR_EVERY);
     const live = setInterval(() => axios.get('/api/stats').then((r) => setLiveCalls(r.data.requests)).catch(() => {}), 2000);
     return () => { clearInterval(m); clearInterval(live); };
-  }, [isAdmin, fetchData, fetchMonitor, fetchSettings, runHealth]);
+  }, [isAdmin, fetchData, fetchMonitor, fetchSettings, fetchAi, runHealth]);
 
   // හැම තත්පර 30කටම endpoints ping කරනවා
   useEffect(() => {
@@ -228,6 +233,7 @@ export default function AdminPanel() {
                 ['endpoints', `Endpoints${sum ? ` (${sum.up}/${sum.total})` : ''}`],
                 ['orders', `Orders (${orders.length})`],
                 ['reports', `Reports (${reports.length})`],
+                ['ai', `AI${aiUsage ? ` (${aiUsage.day.messages})` : ''}`],
                 ['settings', settings?.maintenance ? 'Settings ⚠️' : 'Settings'],
               ].map(([id, label]) => (
                 <button key={id} onClick={() => setActiveTab(id)} className={`shrink-0 px-5 py-2 rounded-xl font-bold text-sm btn-press ${activeTab === id ? 'bg-red-600 text-white' : 'bg-white/5 text-gray-400'}`}>{label}</button>
@@ -369,6 +375,70 @@ export default function AdminPanel() {
                 ))}
               </div>
             ))}
+            {activeTab === 'ai' && (
+              <div className="space-y-4">
+                {!aiUsage ? <Spinner /> : (
+                  <>
+                    <div className={`glass-panel p-4 rounded-2xl border flex items-center gap-3 ${aiUsage.photos ? 'border-green-500/20' : 'border-yellow-500/30'}`}>
+                      <Sparkles size={18} className={aiUsage.photos ? 'text-green-400' : 'text-yellow-400'} />
+                      <div className="text-sm">
+                        <p className="font-bold">Engine: {aiUsage.engine}</p>
+                        <p className="text-xs text-gray-500">{aiUsage.photos ? 'Photo reading is on.' : 'Add GEMINI_API_KEY in config.js to turn on photos and better Sinhala.'}</p>
+                      </div>
+                    </div>
+
+                    {[['Last 24 hours', aiUsage.day], ['Last 7 days', aiUsage.week]].map(([title, d]) => (
+                      <div key={title}>
+                        <p className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">{title}</p>
+                        <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+                          {[
+                            ['Messages', d.messages, 'text-white'],
+                            ['Unique users', d.uniqueUsers, 'text-sky-400'],
+                            ['Photos read', d.images, 'text-violet-400'],
+                            ['Avg reply', `${(d.avgMs / 1000).toFixed(1)}s`, 'text-yellow-400'],
+                            ['Errors', d.errors, d.errors ? 'text-red-400' : 'text-green-400'],
+                            ['Gemini / backup', `${d.gemini} / ${d.backup}`, 'text-gray-300'],
+                          ].map(([label, val, color]) => (
+                            <div key={label} className="glass-panel p-4 rounded-2xl border border-white/5">
+                              <p className="text-xs text-gray-500">{label}</p>
+                              <p className={`text-xl font-black ${color}`}>{val}</p>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+
+                    <div className="glass-panel rounded-2xl border border-white/5">
+                      <p className="text-xs font-bold text-gray-500 uppercase tracking-wider p-4 pb-2">Top users · 7 days</p>
+                      {aiUsage.topUsers.length === 0 ? <p className="text-sm text-gray-500 px-4 pb-4">No AI usage yet.</p> : aiUsage.topUsers.map((u) => (
+                        <div key={u._id} className="flex items-center justify-between px-4 py-2.5 border-t border-white/5 text-sm">
+                          <span className="truncate">{u.guest ? <span className="text-gray-500">Guest · <span className="font-mono">{u._id}</span></span> : u._id}</span>
+                          <span className="text-gray-400 shrink-0 ml-3">{u.count} msgs · {ago(u.last)}</span>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="glass-panel rounded-2xl border border-white/5">
+                      <p className="text-xs font-bold text-gray-500 uppercase tracking-wider p-4 pb-2">Recent questions</p>
+                      {aiUsage.recent.map((l) => (
+                        <div key={l._id} className="px-4 py-3 border-t border-white/5">
+                          <div className="flex items-center justify-between text-[11px] text-gray-500 mb-1">
+                            <span className="truncate">{l.username || `Guest · ${l.ip}`} {l.country && flag(l.country)}</span>
+                            <span className="shrink-0 ml-2">{ago(l.at)} · {(l.ms / 1000).toFixed(1)}s</span>
+                          </div>
+                          <p className="text-sm text-gray-200 break-words">{l.question || <span className="text-gray-500">(photo only)</span>}</p>
+                          <div className="flex gap-2 mt-1.5 text-[10px]">
+                            {l.images > 0 && <span className="flex items-center gap-1 text-violet-400 bg-violet-500/10 px-1.5 py-0.5 rounded"><ImageIcon size={10} /> {l.images}</span>}
+                            <span className={`px-1.5 py-0.5 rounded ${l.ok ? 'text-green-400 bg-green-500/10' : 'text-red-400 bg-red-500/10'}`}>{l.ok ? (l.provider || 'ok') : 'error'}</span>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </>
+                )}
+              </div>
+            )}
+
             {activeTab === 'settings' && (
               <div className="space-y-4">
                 {!settings ? <Spinner /> : (
