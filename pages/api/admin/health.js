@@ -14,6 +14,7 @@ async function ping(ep) {
   const route = SECRET_ROUTES[ep.path.replace(/^\//, '')];
   const base = { path: ep.path, name: ep.name, category: ep.categoryName, group: ep.group };
   if (!route) return { ...base, status: 'down', code: 0, ms: 0, message: 'Route not configured' };
+  if (route.comingSoon) return { ...base, status: 'up', code: 0, ms: 0, message: 'Coming soon' };
 
   const secondary = route.target === 'secondary';
   const qs = new URLSearchParams(Object.fromEntries(ep.params.map((p) => [p.name, p.defaultValue])));
