@@ -7,6 +7,7 @@ import useSWR from 'swr';
 import axios from 'axios';
 import { useAuth } from '../context/AuthContext';
 import LiveNumber from '../components/LiveNumber';
+import ApiFlowDemo from '../components/ApiFlowDemo';
 import { ALL_ENDPOINTS } from '../lib/endpoints';
 
 const fetcher = (url) => axios.get(url).then(res => res.data);
@@ -59,6 +60,13 @@ export default function Home() {
               </Link>
             ))}
           </div>
+
+          {/* API එක වැඩ කරන විදිය - video එකක් වගේ */}
+          <section className="mb-16">
+            <h2 className="text-2xl md:text-3xl font-black mb-2">See it in action</h2>
+            <p className="text-gray-400 text-sm mb-6">From one line of code to a working WhatsApp bot in seconds.</p>
+            <ApiFlowDemo />
+          </section>
         </main>
       </div>
     </div>
