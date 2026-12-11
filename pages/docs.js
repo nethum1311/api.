@@ -7,6 +7,7 @@ import { useAuth } from '../context/AuthContext';
 import { useToast } from '../components/Toast';
 
 import { CATEGORIES } from '../lib/endpoints';
+import CrystalGlobe from '../components/CrystalGlobe';
 
 export default function Docs() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -88,6 +89,12 @@ export default function Docs() {
       <Navbar toggleSidebar={() => setIsSidebarOpen(true)} />
 
       <div className="flex-1 lg:ml-[280px] w-full pt-16 lg:pt-0 relative">
+        {/* 3D crystal globe background */}
+        <div className="pointer-events-none fixed inset-0 lg:left-[280px] z-0 overflow-hidden" aria-hidden="true">
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(127,29,29,0.25),transparent_60%)]" />
+          <CrystalGlobe className="absolute w-[130vw] h-[130vw] max-w-[900px] max-h-[900px] -right-[35vw] top-[8vh] md:w-[70vw] md:h-[70vw] md:-right-[12vw] md:top-[2vh] opacity-60 md:opacity-80" />
+          <div className="absolute inset-0 bg-gradient-to-b from-transparent via-[#050505]/40 to-[#050505]" />
+        </div>
         <main className="p-4 md:p-10 max-w-6xl mx-auto relative z-10">
           <div className="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div>
@@ -137,11 +144,15 @@ export default function Docs() {
                               <span className="bg-red-500/10 text-red-400 text-[10px] font-bold px-2 py-1 rounded border border-red-500/20">GET</span>
                               <span className="text-[10px] text-gray-500">{api.params.map((p) => p.name).join(' · ')}</span>
                             </div>
-                            <h3 className="text-base font-bold mb-1 group-hover:text-red-400 transition-colors">{api.name}</h3>
+                            <h3 className="text-base font-bold mb-1 group-hover:text-red-400 transition-colors">{api.name} {api.comingSoon && <span className="ml-1 align-middle text-[10px] font-bold text-yellow-400 bg-yellow-500/10 border border-yellow-500/30 px-1.5 py-0.5 rounded">SOON</span>}</h3>
                             <p className="text-xs text-gray-500 font-mono mb-4 flex-1 break-all">{api.path}</p>
-                            <button onClick={() => handleTryLive(api)} className="w-full bg-gradient-to-r from-red-700 to-red-500 hover:from-red-600 hover:to-red-400 text-white text-sm font-bold py-2.5 rounded-lg flex items-center justify-center gap-2 transition-all btn-press shadow-lg shadow-red-900/20">
-                              <Play size={14} /> Try Live
-                            </button>
+                            {api.comingSoon ? (
+                              <div className="w-full bg-white/5 border border-white/10 text-gray-500 text-sm font-bold py-2.5 rounded-lg text-center">Coming soon</div>
+                            ) : (
+                              <button onClick={() => handleTryLive(api)} className="w-full bg-gradient-to-r from-red-700 to-red-500 hover:from-red-600 hover:to-red-400 text-white text-sm font-bold py-2.5 rounded-lg flex items-center justify-center gap-2 transition-all btn-press shadow-lg shadow-red-900/20">
+                                <Play size={14} /> Try Live
+                              </button>
+                            )}
                           </div>
                         ))}
                       </div>
@@ -218,7 +229,20 @@ export default function Docs() {
                       <button onClick={() => handleCopy(activeTab === 'response' ? JSON.stringify(response, null, 2) : activeTab === 'curl' ? getCurl() : getFetch(), activeTab)} className="text-gray-400 hover:text-white btn-press">{copiedType === activeTab ? <CheckCircle2 size={14} className="text-green-500"/> : <Copy size={14} />}</button>
                     </div>
                     <div className="flex-1 overflow-auto custom-scrollbar p-4">
-                      {activeTab === 'response' && (loading ? <div className="flex h-full items-center justify-center"><Loader2 className="animate-spin text-red-500" size={32} /></div> : response ? <pre className="text-green-400 text-xs font-mono whitespace-pre-wrap break-all">{JSON.stringify(response, null, 2)}</pre> : <div className="text-gray-600 text-center mt-10">Click "Send Request"</div>)}
+                      {activeTab === 'response' && (loading ? (
+                        <div className="flex h-full flex-col items-center justify-center gap-4">
+                          <div className="relative w-16 h-16">
+                            <div className="absolute inset-0 rounded-full border-2 border-red-500/15" />
+                            <div className="absolute inset-0 rounded-full border-2 border-transparent border-t-red-500 animate-spin" />
+                            <div className="absolute inset-3 rounded-full border border-transparent border-b-orange-400/70 animate-spin" style={{ animationDuration: '1.4s', animationDirection: 'reverse' }} />
+                            <div className="absolute inset-[32%] rounded-full bg-red-600/40 blur-sm animate-pulse" />
+                          </div>
+                          <div className="w-full max-w-[220px] space-y-2">
+                            {[90, 70, 80].map((w, i) => <div key={i} className="h-2 rounded bg-white/5 overflow-hidden"><div className="h-full bg-gradient-to-r from-transparent via-red-500/40 to-transparent animate-pulse" style={{ width: `${w}%`, animationDelay: `${i * 0.2}s` }} /></div>)}
+                          </div>
+                          <p className="text-xs font-mono text-gray-500">Sending request…</p>
+                        </div>
+                      ) : response ? <pre className="text-green-400 text-xs font-mono whitespace-pre-wrap break-all">{JSON.stringify(response, null, 2)}</pre> : <div className="text-gray-600 text-center mt-10">Click "Send Request"</div>)}
                       {activeTab === 'curl' && <pre className="text-cyan-400 text-xs font-mono whitespace-pre-wrap break-all">{getCurl()}</pre>}
                       {activeTab === 'fetch' && <pre className="text-yellow-400 text-xs font-mono whitespace-pre-wrap break-all">{getFetch()}</pre>}
                     </div>
