@@ -31,6 +31,7 @@ export default async function handler(req, res) {
   const fullPath = slug.join('/');
   const route = SECRET_ROUTES[fullPath];
   if (!route) return res.status(404).json({ status: false, error: 'Endpoint not found.' });
+  if (route.comingSoon) return res.status(503).json({ status: false, error: 'This endpoint is coming soon.' });
 
   const client = await clientPromise;
   const db = client.db('shaggy_api');
