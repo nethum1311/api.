@@ -27,7 +27,7 @@ export default function AnnouncementBar() {
   const Icon = data.maintenance ? Wrench : Megaphone;
 
   return (
-    <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-[9000] w-[94%] max-w-xl">
+    <div className="fixed bottom-24 left-1/2 -translate-x-1/2 z-[9000] w-[94%] max-w-xl">
       <div className={`flex items-start gap-3 rounded-2xl border backdrop-blur-xl p-4 shadow-2xl ${style}`}>
         <Icon size={18} className="shrink-0 mt-0.5" />
         <p className="text-sm flex-1 leading-relaxed whitespace-pre-line">{text}</p>
