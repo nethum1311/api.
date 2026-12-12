@@ -7,7 +7,8 @@ import { brandResponse } from '../../../lib/brand';
 import { expireCredits, consumeCredit } from '../../../lib/credits';
 import { recordCall } from '../../../lib/stats';
 import { getSettings } from '../../../lib/settings';
-import { FRIEND_API_URL, FRIEND_API_KEY, SUPUN_API_URL, SUPUN_API_KEY } from '../../../config';
+import { logRequest } from '../../../lib/requestLog';
+import { upstreamFor } from '../../../lib/upstream';
 
 export const config = { maxDuration: 30 };
 
@@ -53,7 +54,7 @@ export default async function handler(req, res) {
   const user = await expireCredits(db, found);
   if (user.requestsRemaining <= 0) return res.status(403).json({ status: false, error: 'No requests left. Claim free requests at https://free.shaggytech.online/free' });
 
-  const query = new URLSearchParams(params);
+  const query = new URLSearchParams(Object.entries(params).filter(([, v]) => v !== '' && v != null));
   query.sort();
   const cacheKey = `${fullPath}?${query}`;
   const cacheable = !fullPath.startsWith('v1/ai/');
@@ -66,9 +67,9 @@ export default async function handler(req, res) {
       data = hit.data;
       res.setHeader('X-Cache', 'HIT');
     } else {
-      const secondary = route.target === 'secondary';
-      query.append(secondary ? 'apikey' : 'api_key', secondary ? SUPUN_API_KEY : FRIEND_API_KEY);
-      const r = await upstream.get(`${secondary ? SUPUN_API_URL : FRIEND_API_URL}/${route.path}?${query}`);
+      const up = upstreamFor(route);
+      query.append(up.keyParam, up.key);
+      const r = await upstream.get(`${up.base}/${route.path}?${query}`);
       data = brandResponse(r.data);
       if (cacheable && data?.status !== false && data?.success !== false) {
         if (cache.size >= CACHE_MAX) cache.delete(cache.keys().next().value);
@@ -77,12 +78,20 @@ export default async function handler(req, res) {
       res.setHeader('X-Cache', 'MISS');
     }
 
-    await Promise.all([consumeCredit(db, user), recordCall(db, { ok: true, ms: Date.now() - t0 })]);
+    const ms = Date.now() - t0;
+    await Promise.all([
+      consumeCredit(db, user),
+      recordCall(db, { ok: true, ms }),
+      logRequest(db, req, { user, endpoint: `/${fullPath}`, params, status: 200, ok: true, ms, cache: res.getHeader('X-Cache') === 'HIT' }),
+    ]);
     res.setHeader('X-Response-Time', `${Date.now() - t0}ms`);
     res.status(200).json(data);
   } catch (error) {
     console.error('Proxy Error:', fullPath, error.message);
-    await recordCall(db, { ok: false, ms: Date.now() - t0 });
+    await Promise.all([
+      recordCall(db, { ok: false, ms: Date.now() - t0 }),
+      logRequest(db, req, { user, endpoint: `/${fullPath}`, params, status: 502, ok: false, ms: Date.now() - t0 }),
+    ]);
     res.status(502).json({ status: false, error: 'Service temporarily unavailable.' });
   }
 }
