@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Sidebar from '../components/Sidebar';
 import Navbar from '../components/Navbar';
 import { Play, X, Loader2, Copy, CheckCircle2, Search, Code, Terminal, FileJson } from 'lucide-react';
@@ -20,6 +20,11 @@ export default function Docs() {
   const [loading, setLoading] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [activeCat, setActiveCat] = useState('all');
+  // Home page එකෙන් /docs?cat=anime වගේ ආවොත් ඒ category එක open කරනවා
+  useEffect(() => {
+    const c = new URLSearchParams(window.location.search).get('cat');
+    if (c && CATEGORIES.some((x) => x.id === c)) setActiveCat(c);
+  }, []);
   
   const [activeTab, setActiveTab] = useState('response'); 
   const [copiedType, setCopiedType] = useState(null); 
