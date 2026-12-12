@@ -3,7 +3,7 @@ import clientPromise from '../../../lib/db';
 import { getAdmin } from '../../../lib/adminAuth';
 import { SECRET_ROUTES } from '../../../lib/security';
 import { ALL_ENDPOINTS } from '../../../lib/endpoints';
-import { FRIEND_API_URL, FRIEND_API_KEY, SUPUN_API_URL, SUPUN_API_KEY } from '../../../config';
+import { upstreamFor } from '../../../lib/upstream';
 
 export const config = { maxDuration: 30 };
 
@@ -16,10 +16,10 @@ async function ping(ep) {
   if (!route) return { ...base, status: 'down', code: 0, ms: 0, message: 'Route not configured' };
   if (route.comingSoon) return { ...base, status: 'up', code: 0, ms: 0, message: 'Coming soon' };
 
-  const secondary = route.target === 'secondary';
-  const qs = new URLSearchParams(Object.fromEntries(ep.params.map((p) => [p.name, p.defaultValue])));
-  qs.append(secondary ? 'apikey' : 'api_key', secondary ? SUPUN_API_KEY : FRIEND_API_KEY);
-  const url = `${secondary ? SUPUN_API_URL : FRIEND_API_URL}/${route.path}?${qs}`;
+  const qs = new URLSearchParams(Object.fromEntries(ep.params.filter((p) => p.defaultValue !== '').map((p) => [p.name, p.defaultValue])));
+  const up = upstreamFor(route);
+  qs.append(up.keyParam, up.key);
+  const url = `${up.base}/${route.path}?${qs}`;
 
   const t0 = Date.now();
   try {
